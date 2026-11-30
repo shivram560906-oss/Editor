@@ -9772,7 +9772,7 @@ ${dateLine}
     let kunOpen = false;
     $('hkun').onclick = e => { e.stopPropagation(); kunOpen = !kunOpen; $('kun-menu').hidden = !kunOpen; };
     // चिना button: opens Kundali Builder with "New" form directly
-    $('hcheena').onclick = () => { kunOpenModal(); };
+    $('hcheena').onclick = () => { window.open('/kundali', '_blank'); };
     document.addEventListener('click', e => {
       if (!kunOpen) return;
       if (!e.target.closest('#kun-menu') && !e.target.closest('#hkun')) {

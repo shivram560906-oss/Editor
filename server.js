@@ -1039,6 +1039,22 @@ const server = http.createServer((req, res) => {
     return res.end("Method not allowed");
   }
 
+  // Standalone mobile Kundali app
+  if (url.pathname === "/kundali" || url.pathname === "/kundali.html") {
+    fs.readFile(path.join(__dirname, "kundali-app.html"), (err, data) => {
+      if (err) {
+        res.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
+        return res.end("Server error");
+      }
+      res.writeHead(200, {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-cache",
+      });
+      res.end(req.method === "HEAD" ? undefined : data);
+    });
+    return;
+  }
+
   if (url.pathname !== "/" && url.pathname !== "/index.html") {
     res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
     return res.end("Not found");

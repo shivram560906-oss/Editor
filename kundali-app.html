@@ -1,0 +1,1003 @@
+<!doctype html>
+<html lang="ne">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>कुण्डली — Jyotish Parashar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23121d35'/%3E%3Ccircle cx='16' cy='16' r='11' stroke='%23f6d365' stroke-width='1.5' fill='none'/%3E%3Cline x1='16' y1='5' x2='16' y2='27' stroke='%23f6d365' stroke-width='1'/%3E%3Cline x1='5' y1='16' x2='27' y2='16' stroke='%23f6d365' stroke-width='1'/%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #07090e; --panel: #0e1420; --panel2: #131b2a; --panel3: #192336;
+  --line: #1e2d47; --line2: #2a3d5c;
+  --fg: #eef4ff; --mut: #9fb0d0; --dim: #6b7fa0;
+  --gold: #f6d365; --gold2: #e8b923; --cyan: #6ee7ff;
+  --good: #34d399; --bad: #fb7185; --warn: #fbbf24;
+  --r: 14px; --r-sm: 9px;
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body {
+  background: var(--bg); color: var(--fg);
+  font: 14px/1.5 "Hind","Noto Sans Devanagari","Inter",system-ui,sans-serif;
+  -webkit-text-size-adjust: 100%; overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* ── Top bar ── */
+.topbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 10px;
+  padding: calc(10px + var(--safe-t)) 16px 10px;
+  background: rgba(7,9,14,.92); backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-logo {
+  width: 36px; height: 36px; border-radius: 10px; flex: 0 0 auto;
+  background: linear-gradient(145deg, rgba(246,211,101,.2), rgba(110,231,255,.12));
+  border: 1px solid rgba(246,211,101,.35);
+  display: grid; place-items: center; color: var(--gold);
+}
+.topbar-logo svg { width: 20px; height: 20px; }
+.topbar-title { flex: 1 1 auto; min-width: 0; }
+.topbar-title b { display: block; font-size: 15px; color: var(--fg); }
+.topbar-title span { font-size: 10.5px; color: var(--dim); }
+.btn-icon {
+  width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--line);
+  background: var(--panel2); color: var(--mut); cursor: pointer;
+  display: grid; place-items: center; flex: 0 0 auto;
+}
+.btn-icon:hover { color: var(--fg); border-color: var(--line2); }
+.btn-icon svg { width: 18px; height: 18px; }
+
+/* ── Main layout ── */
+.app { display: flex; flex-direction: column; min-height: 100dvh; }
+.main { flex: 1 1 auto; padding: 0 0 calc(20px + var(--safe-b)); }
+
+/* ── Form card ── */
+.form-wrap {
+  max-width: 700px; margin: 0 auto; padding: 16px;
+}
+.card {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 16px; margin-bottom: 12px;
+}
+.card-title {
+  font-size: 13px; font-weight: 700; color: var(--gold);
+  letter-spacing: .04em; text-transform: uppercase; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 7px;
+}
+.card-title svg { width: 15px; height: 15px; opacity: .8; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field label { font-size: 11.5px; color: var(--mut); font-weight: 600; }
+.field input, .field select, .field textarea {
+  background: var(--panel2); border: 1px solid var(--line);
+  color: var(--fg); border-radius: var(--r-sm);
+  padding: 9px 11px; font: inherit; font-size: 14px; outline: none;
+  -webkit-appearance: none; appearance: none;
+}
+.field input:focus, .field select:focus {
+  border-color: rgba(110,231,255,.5); box-shadow: 0 0 0 3px rgba(110,231,255,.08);
+}
+.radio-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.radio-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 12px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel2);
+  color: var(--mut); font: inherit; font-size: 12px; font-weight: 600;
+}
+.radio-btn input { display: none; }
+.radio-btn.on { color: #17100a; background: var(--gold); border-color: transparent; }
+.city-wrap { position: relative; }
+.city-results {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 50;
+  background: var(--panel3); border: 1px solid var(--line2);
+  border-radius: var(--r-sm); overflow: hidden;
+  box-shadow: 0 12px 36px rgba(0,0,0,.55); display: none;
+  max-height: 220px; overflow-y: auto;
+}
+.city-results.show { display: block; }
+.city-item {
+  padding: 9px 12px; cursor: pointer; font-size: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.city-item:last-child { border-bottom: 0; }
+.city-item:hover { background: var(--panel2); }
+.city-item small { display: block; font-size: 10px; color: var(--dim); }
+.btn-primary {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  width: 100%; min-height: 46px; border-radius: var(--r); cursor: pointer;
+  background: linear-gradient(135deg, var(--gold), var(--gold2));
+  color: #17100a; font: inherit; font-size: 14px; font-weight: 700;
+  border: none; letter-spacing: .02em;
+  box-shadow: 0 8px 24px rgba(232,185,35,.25);
+}
+.btn-primary:hover { filter: brightness(1.06); }
+.btn-primary:disabled { opacity: .55; cursor: wait; }
+.btn-primary svg { width: 18px; height: 18px; }
+
+/* ── Loading ── */
+#loading {
+  display: none; position: fixed; inset: 0; z-index: 200;
+  background: rgba(7,9,14,.88); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+}
+#loading.show { display: flex; }
+.spinner {
+  width: 42px; height: 42px; border-radius: 50%;
+  border: 3px solid rgba(246,211,101,.2);
+  border-top-color: var(--gold);
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+#loading p { color: var(--mut); font-size: 13px; }
+
+/* ── Results ── */
+#results { display: none; }
+#results.show { display: block; }
+
+/* ── Tab bar ── */
+.tab-bar {
+  display: flex; overflow-x: auto; gap: 4px;
+  padding: 10px 16px 0; scrollbar-width: none;
+  position: sticky; top: calc(57px + var(--safe-t)); z-index: 90;
+  background: var(--bg); border-bottom: 1px solid var(--line);
+  padding-bottom: 0;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 0 0 auto; padding: 8px 14px; border-radius: 10px 10px 0 0;
+  border: 1px solid transparent; border-bottom: 0;
+  background: transparent; color: var(--dim);
+  font: inherit; font-size: 12px; font-weight: 650; cursor: pointer;
+  white-space: nowrap;
+}
+.tab-btn.on {
+  color: var(--gold); background: var(--panel);
+  border-color: var(--line); border-bottom-color: var(--panel);
+  margin-bottom: -1px; position: relative; z-index: 1;
+}
+.tab-pane { display: none; padding: 14px 16px; max-width: 900px; margin: 0 auto; }
+.tab-pane.on { display: block; }
+
+/* ── Info blocks ── */
+.info-row {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr));
+  gap: 8px; margin-bottom: 10px;
+}
+.info-box {
+  background: var(--panel2); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 10px 12px;
+}
+.info-box label { display: block; font-size: 10px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+.info-box b { font-size: 14px; color: var(--fg); display: block; }
+.info-box small { font-size: 10px; color: var(--mut); }
+
+/* ── Chart (North Indian) ── */
+.chart-wrap { overflow-x: auto; }
+.chart-svg-wrap { width: 100%; max-width: 440px; margin: 0 auto 14px; }
+.chart-svg-wrap svg { width: 100%; height: auto; display: block; }
+
+/* ── Table ── */
+.ktable { width: 100%; border-collapse: collapse; font-size: 12px; }
+.ktable th {
+  background: var(--panel2); color: var(--dim);
+  font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+  padding: 7px 10px; text-align: left; border-bottom: 1px solid var(--line);
+}
+.ktable td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.ktable tr:last-child td { border-bottom: 0; }
+.ktable tr:hover td { background: rgba(255,255,255,.025); }
+.planet-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%;
+  margin-right: 5px; vertical-align: middle; flex-shrink: 0;
+}
+.badge {
+  display: inline-block; font-size: 9px; font-weight: 700; letter-spacing: .04em;
+  padding: 2px 6px; border-radius: 999px; text-transform: uppercase;
+}
+.badge-good { background: rgba(52,211,153,.15); color: var(--good); border: 1px solid rgba(52,211,153,.3); }
+.badge-bad { background: rgba(251,113,133,.15); color: var(--bad); border: 1px solid rgba(251,113,133,.3); }
+.badge-warn { background: rgba(251,191,36,.15); color: var(--warn); border: 1px solid rgba(251,191,36,.3); }
+.badge-neu { background: rgba(255,255,255,.07); color: var(--mut); border: 1px solid var(--line); }
+.sec-title {
+  font-size: 11.5px; font-weight: 700; color: var(--gold);
+  letter-spacing: .04em; text-transform: uppercase;
+  margin: 16px 0 8px; display: flex; align-items: center; gap: 6px;
+}
+.sec-title::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+
+/* ── Yoga cards ── */
+.yoga-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 8px; }
+.yoga-card {
+  background: var(--panel2); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 11px 13px;
+}
+.yoga-card h4 { margin: 0 0 4px; font-size: 12.5px; color: var(--fg); }
+.yoga-card .ne { font-size: 11px; color: var(--gold); margin-bottom: 5px; }
+.yoga-card p { margin: 0; font-size: 11px; color: var(--mut); line-height: 1.5; }
+.yoga-auspicious { border-left: 3px solid var(--good); }
+.yoga-challenging { border-left: 3px solid var(--bad); }
+.yoga-neutral { border-left: 3px solid var(--warn); }
+
+/* ── Dasha timeline ── */
+.dasha-row {
+  display: flex; align-items: flex-start; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid var(--line);
+}
+.dasha-row:last-child { border-bottom: 0; }
+.dasha-dot {
+  width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; margin-top: 4px;
+  box-shadow: 0 0 10px currentColor;
+}
+.dasha-info { flex: 1 1 auto; min-width: 0; }
+.dasha-info b { font-size: 13px; display: block; }
+.dasha-info .dates { font-size: 10.5px; color: var(--dim); }
+.dasha-active { background: rgba(246,211,101,.06); border-radius: var(--r-sm); padding: 8px 10px; }
+.dasha-active .dasha-info b { color: var(--gold); }
+.dasha-antar { margin-left: 20px; border-left: 2px solid var(--line); padding-left: 12px; margin-top: 6px; }
+.dasha-antar-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 0; font-size: 11px; border-bottom: 1px solid var(--line);
+}
+.dasha-antar-row:last-child { border-bottom: 0; }
+.dasha-antar-row.on { color: var(--gold); font-weight: 600; }
+
+/* ── Ashtakavarga ── */
+.avk-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; margin-bottom: 10px; }
+.avk-box {
+  background: var(--panel2); border: 1px solid var(--line);
+  border-radius: 8px; padding: 8px; text-align: center;
+}
+.avk-box .pname { font-size: 10px; color: var(--dim); font-weight: 600; text-transform: uppercase; }
+.avk-box .score { font-size: 18px; font-weight: 700; margin: 2px 0; }
+.avk-box .max { font-size: 9px; color: var(--dim); }
+
+/* ── Panchang ── */
+.panch-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+/* ── Error ── */
+.error-box {
+  background: rgba(251,113,133,.08); border: 1px solid rgba(251,113,133,.3);
+  border-radius: var(--r-sm); padding: 14px 16px; margin: 12px 0;
+  color: var(--bad); font-size: 13px;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .grid2 { grid-template-columns: 1fr; }
+  .info-row { grid-template-columns: 1fr 1fr; }
+  .yoga-grid { grid-template-columns: 1fr; }
+  .avk-grid { grid-template-columns: repeat(3,1fr); }
+  .tab-btn { padding: 7px 10px; font-size: 11px; }
+}
+@media (max-width: 360px) {
+  .avk-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9"/><line x1="12" y1="3" x2="12" y2="21"/>
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <ellipse cx="12" cy="12" rx="4.5" ry="9" stroke-opacity=".5"/>
+      </svg>
+    </div>
+    <div class="topbar-title">
+      <b>चिना — कुण्डली</b>
+      <span>पाराशर ज्योतिष · Swiss Ephemeris</span>
+    </div>
+    <button class="btn-icon" id="btn-back" title="फर्कनुहोस्" onclick="goBack()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+    </button>
+  </header>
+
+  <div class="main">
+    <!-- FORM -->
+    <div id="form-section" class="form-wrap">
+      <div class="card">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          जन्म विवरण
+        </div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field">
+            <label>नाम *</label>
+            <input id="f_name" type="text" placeholder="जातकको नाम" autocomplete="off">
+          </div>
+          <div class="field">
+            <label>लिङ्ग</label>
+            <div class="radio-row">
+              <label class="radio-btn on" id="rb_male"><input type="radio" name="gender" value="male" checked> पुरुष</label>
+              <label class="radio-btn" id="rb_female"><input type="radio" name="gender" value="female"> महिला</label>
+            </div>
+          </div>
+        </div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field">
+            <label>मिति प्रणाली</label>
+            <div class="radio-row">
+              <label class="radio-btn on" id="rb_ad"><input type="radio" name="calmode" value="ad" checked> AD</label>
+              <label class="radio-btn" id="rb_bs"><input type="radio" name="calmode" value="bs"> BS</label>
+            </div>
+          </div>
+          <div class="field" id="f_date_wrap">
+            <label id="f_date_label">जन्म मिति (AD)</label>
+            <input id="f_date" type="date" value="">
+          </div>
+        </div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field">
+            <label>जन्म समय</label>
+            <input id="f_time" type="time" value="06:00">
+          </div>
+          <div class="field">
+            <label id="bs_year_lbl" style="display:none">BS वर्ष</label>
+            <input id="f_bs_year" type="number" placeholder="२०५५" style="display:none" min="1900" max="2200">
+          </div>
+        </div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field">
+            <label id="bs_month_lbl" style="display:none">BS महिना</label>
+            <select id="f_bs_month" style="display:none">
+              <option value="1">बैशाख</option><option value="2">जेठ</option>
+              <option value="3">असार</option><option value="4">श्रावण</option>
+              <option value="5">भाद्र</option><option value="6">आश्विन</option>
+              <option value="7">कार्तिक</option><option value="8">मङ्सिर</option>
+              <option value="9">पुस</option><option value="10">माघ</option>
+              <option value="11">फाल्गुन</option><option value="12">चैत्र</option>
+            </select>
+            <label id="bs_day_lbl" style="display:none">BS गते</label>
+            <input id="f_bs_day" type="number" placeholder="१५" style="display:none" min="1" max="32">
+          </div>
+        </div>
+        <div class="field city-wrap" style="margin-bottom:10px">
+          <label>जन्म स्थान</label>
+          <input id="f_city" type="text" placeholder="शहर खोज्नुहोस्…" autocomplete="off">
+          <div id="city-results" class="city-results"></div>
+        </div>
+        <div class="grid2" style="margin-bottom:10px">
+          <div class="field">
+            <label>अक्षांश (Lat)</label>
+            <input id="f_lat" type="number" step="0.0001" placeholder="27.7172">
+          </div>
+          <div class="field">
+            <label>देशान्तर (Lon)</label>
+            <input id="f_lon" type="number" step="0.0001" placeholder="85.3240">
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:16px">
+          <label>Ayanamsha</label>
+          <select id="f_ayan">
+            <option value="LAHIRI" selected>Lahiri (default)</option>
+            <option value="RAMAN">Raman</option>
+            <option value="KP">KP</option>
+            <option value="YUKTESHWAR">Yukteshwar</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btn-calc" onclick="calculate()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+          कुण्डली बनाउनुहोस्
+        </button>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="results">
+      <div class="tab-bar" id="tab-bar"></div>
+      <div id="tab-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="spinner"></div>
+  <p>गणना हुँदैछ…</p>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const ne = v => String(v||'').replace(/0/g,'०').replace(/1/g,'१').replace(/2/g,'२').replace(/3/g,'३').replace(/4/g,'४').replace(/5/g,'५').replace(/6/g,'६').replace(/7/g,'७').replace(/8/g,'८').replace(/9/g,'९');
+const fmtNum = (v,d=2) => (v==null||!isFinite(+v)) ? '—' : (+v).toFixed(d);
+
+const PLANET_COLORS = {Sun:'#f97316',Moon:'#94a3b8',Mars:'#ef4444',Mercury:'#22c55e',Jupiter:'#eab308',Venus:'#ec4899',Saturn:'#6366f1',Rahu:'#78716c',Ketu:'#a78bfa'};
+const PLANET_NE = {Sun:'सूर्य',Moon:'चन्द्र',Mars:'मङ्गल',Mercury:'बुध',Jupiter:'गुरु',Venus:'शुक्र',Saturn:'शनि',Rahu:'राहु',Ketu:'केतु'};
+const SIGN_NE = ['','मेष','वृष','मिथुन','कर्कट','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुम्भ','मीन'];
+const HOUSE_NE = ['','तनु','धन','सहज','सुख','सन्तान','रोग','कलत्र','आयु','भाग्य','कर्म','लाभ','व्यय'];
+const DASHA_COLORS = {Sun:'#f97316',Moon:'#94a3b8',Mars:'#ef4444',Mercury:'#22c55e',Jupiter:'#eab308',Venus:'#ec4899',Saturn:'#6366f1',Rahu:'#78716c',Ketu:'#a78bfa'};
+
+let calMode = 'ad', genderVal = 'male', kunData = null;
+
+// Radio button helpers
+document.querySelectorAll('input[name="gender"]').forEach(r => {
+  r.onchange = () => {
+    genderVal = r.value;
+    document.querySelectorAll('#rb_male,#rb_female').forEach(b => b.classList.remove('on'));
+    r.closest('.radio-btn').classList.add('on');
+  };
+});
+document.querySelectorAll('input[name="calmode"]').forEach(r => {
+  r.onchange = () => {
+    calMode = r.value;
+    document.querySelectorAll('#rb_ad,#rb_bs').forEach(b => b.classList.remove('on'));
+    r.closest('.radio-btn').classList.add('on');
+    const isBS = calMode === 'bs';
+    $('f_date').style.display = isBS ? 'none' : '';
+    $('f_date_label').textContent = isBS ? '' : 'जन्म मिति (AD)';
+    ['f_bs_year','f_bs_month','f_bs_day'].forEach(id => $(id).style.display = isBS ? '' : 'none');
+    ['bs_year_lbl','bs_month_lbl','bs_day_lbl'].forEach(id => $(id).style.display = isBS ? '' : 'none');
+  };
+});
+
+// City autocomplete
+let cityTimer = null;
+$('f_city').oninput = function() {
+  clearTimeout(cityTimer);
+  const q = this.value.trim();
+  if (q.length < 2) { $('city-results').classList.remove('show'); return; }
+  cityTimer = setTimeout(async () => {
+    try {
+      const res = await fetch('/api/kundali/cities?q=' + encodeURIComponent(q) + '&limit=8');
+      const data = await res.json();
+      const cities = Array.isArray(data) ? data : (data.cities || []);
+      if (!cities.length) { $('city-results').classList.remove('show'); return; }
+      $('city-results').innerHTML = cities.map(c =>
+        `<div class="city-item" data-lat="${c.lat||c.latitude||''}" data-lon="${c.lon||c.longitude||''}" data-name="${esc(c.name||c.city||'')}">
+          ${esc(c.name||c.city||'')}
+          <small>${esc(c.country||'')}${c.state?', '+c.state:''}</small>
+        </div>`
+      ).join('');
+      $('city-results').classList.add('show');
+      $('city-results').querySelectorAll('.city-item').forEach(el => {
+        el.onclick = () => {
+          $('f_city').value = el.dataset.name;
+          $('f_lat').value = el.dataset.lat;
+          $('f_lon').value = el.dataset.lon;
+          $('city-results').classList.remove('show');
+        };
+      });
+    } catch(e) {}
+  }, 300);
+};
+document.addEventListener('click', e => {
+  if (!e.target.closest('.city-wrap')) $('city-results').classList.remove('show');
+});
+
+// Default date = today
+const today = new Date();
+$('f_date').value = today.toISOString().slice(0,10);
+
+function goBack() {
+  if ($('results').classList.contains('show')) {
+    $('results').classList.remove('show');
+    $('form-section').style.display = '';
+    window.scrollTo(0,0);
+  } else {
+    window.history.back();
+  }
+}
+
+async function calculate() {
+  const name = $('f_name').value.trim() || 'जातक';
+  const time = $('f_time').value || '06:00';
+  const lat = parseFloat($('f_lat').value);
+  const lon = parseFloat($('f_lon').value);
+  const ayan = $('f_ayan').value;
+
+  let birth_date = '';
+  if (calMode === 'bs') {
+    const yr = parseInt($('f_bs_year').value)||2055;
+    const mo = parseInt($('f_bs_month').value)||1;
+    const dy = parseInt($('f_bs_day').value)||1;
+    birth_date = `${yr}-${String(mo).padStart(2,'0')}-${String(dy).padStart(2,'0')}`;
+  } else {
+    birth_date = $('f_date').value;
+  }
+
+  if (!birth_date) { alert('जन्म मिति आवश्यक छ।'); return; }
+  if (isNaN(lat) || isNaN(lon)) { alert('जन्म स्थान छान्नुहोस् वा अक्षांश/देशान्तर भर्नुहोस्।'); return; }
+
+  const payload = {
+    name, gender: genderVal,
+    birth_date, birth_time: time + ':00',
+    latitude: lat, longitude: lon,
+    timezone_offset: 5.75,
+    ayanamsha_type: ayan,
+    birth_date_type: calMode.toUpperCase(),
+    include_yogini_tree: false,
+    include_comprehensive_book: false
+  };
+
+  $('loading').classList.add('show');
+  $('btn-calc').disabled = true;
+  try {
+    const res = await fetch('/api/kundali/calculate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error || data.detail || 'Server error');
+    kunData = data;
+    renderResults(data, name);
+  } catch(e) {
+    alert('त्रुटि: ' + e.message);
+  } finally {
+    $('loading').classList.remove('show');
+    $('btn-calc').disabled = false;
+  }
+}
+
+function renderResults(d, name) {
+  $('form-section').style.display = 'none';
+  $('results').classList.add('show');
+
+  const tabs = [
+    { k: 'overview', n: 'सारांश' },
+    { k: 'planets', n: 'ग्रह' },
+    { k: 'chart', n: 'चार्ट' },
+    { k: 'yogas', n: 'योग' },
+    { k: 'dasha', n: 'दशा' },
+    { k: 'ashtakavarga', n: 'अष्टकवर्ग' },
+    { k: 'shadbala', n: 'षड्बल' },
+    { k: 'panchang', n: 'पञ्चाङ्ग' },
+  ];
+
+  $('tab-bar').innerHTML = tabs.map((t,i) =>
+    `<button class="tab-btn${i===0?' on':''}" data-t="${t.k}" onclick="switchTab('${t.k}')">${t.n}</button>`
+  ).join('');
+
+  $('tab-content').innerHTML = tabs.map(t =>
+    `<div class="tab-pane${t.k==='overview'?' on':''}" id="pane-${t.k}"></div>`
+  ).join('');
+
+  renderOverview(d, name);
+  renderPlanets(d);
+  renderChart(d);
+  renderYogas(d);
+  renderDasha(d);
+  renderAshtakavarga(d);
+  renderShadbala(d);
+  renderPanchang(d);
+  window.scrollTo(0, 0);
+}
+
+function switchTab(k) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('on', b.dataset.t === k));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('on', p.id === 'pane-'+k));
+}
+
+function renderOverview(d, name) {
+  const lagna = d.lagna || {};
+  const planets = d.planets || [];
+  const p = n => planets.find(x => x.name === n) || {};
+  const sun = p('Sun'), moon = p('Moon');
+  const nakNe = (p) => p.nakshatra ? (p.nakshatra_ne || p.nakshatra) : '—';
+
+  let html = `
+  <div class="sec-title">जन्म विवरण</div>
+  <div class="info-row">
+    <div class="info-box"><label>नाम</label><b>${esc(name)}</b></div>
+    <div class="info-box"><label>लग्न</label><b>${esc(lagna.sign_ne||lagna.sign||'—')}</b><small>भाव १</small></div>
+    <div class="info-box"><label>चन्द्र राशि</label><b>${esc(SIGN_NE[moon.sign_number]||'—')}</b></div>
+    <div class="info-box"><label>सूर्य राशि</label><b>${esc(SIGN_NE[sun.sign_number]||'—')}</b></div>
+    <div class="info-box"><label>जन्म नक्षत्र</label><b>${esc(nakNe(moon))}</b></div>
+    <div class="info-box"><label>वर्तमान दशा</label><b>${esc(currentDashaStr(d))}</b></div>
+  </div>`;
+
+  if (d.panchang) {
+    const pa = d.panchang;
+    html += `
+  <div class="sec-title">पञ्चाङ्ग</div>
+  <div class="info-row">
+    <div class="info-box"><label>तिथि</label><b>${esc(pa.tithi_ne||pa.tithi||'—')}</b></div>
+    <div class="info-box"><label>वार</label><b>${esc(pa.vara_ne||pa.vara||'—')}</b></div>
+    <div class="info-box"><label>नक्षत्र</label><b>${esc(pa.nakshatra_ne||pa.nakshatra||'—')}</b></div>
+    <div class="info-box"><label>योग</label><b>${esc(pa.yoga_ne||pa.yoga||'—')}</b></div>
+    <div class="info-box"><label>करण</label><b>${esc(pa.karana_ne||pa.karana||'—')}</b></div>
+  </div>`;
+  }
+
+  if (d.avakahada_chakra) {
+    const av = d.avakahada_chakra;
+    html += `
+  <div class="sec-title">अवकहड चक्र</div>
+  <div class="info-row">
+    <div class="info-box"><label>वर्ण</label><b>${esc(av.varna_ne||av.varna||'—')}</b></div>
+    <div class="info-box"><label>वश्य</label><b>${esc(av.vashya_ne||av.vashya||'—')}</b></div>
+    <div class="info-box"><label>तारा</label><b>${esc(av.tara_ne||av.tara||'—')}</b></div>
+    <div class="info-box"><label>योनि</label><b>${esc(av.yoni_ne||av.yoni||'—')}</b></div>
+    <div class="info-box"><label>नाडी</label><b>${esc(av.nadi_ne||av.nadi||'—')}</b></div>
+    <div class="info-box"><label>गण</label><b>${esc(av.gana_ne||av.gana||'—')}</b></div>
+  </div>`;
+  }
+
+  $('pane-overview').innerHTML = html;
+}
+
+function currentDashaStr(d) {
+  const dashas = d.dasha || [];
+  const active = Array.isArray(dashas) ? dashas.find(x => x.is_active) : null;
+  if (!active) return '—';
+  const antar = (active.children||[]).find(x => x.is_active);
+  if (antar) return (PLANET_NE[active.lord]||active.lord) + ' / ' + (PLANET_NE[antar.lord]||antar.lord);
+  return PLANET_NE[active.lord]||active.lord;
+}
+
+function renderPlanets(d) {
+  const planets = d.planets || [];
+  const lagna = d.lagna || {};
+  let html = `
+  <div class="sec-title">ग्रह स्थिति</div>
+  <div style="overflow-x:auto">
+  <table class="ktable">
+    <thead><tr>
+      <th>ग्रह</th><th>राशि</th><th>भाव</th><th>डिग्री</th><th>नक्षत्र</th><th>स्थिति</th>
+    </tr></thead>
+    <tbody>`;
+
+  planets.forEach(p => {
+    const col = PLANET_COLORS[p.name] || '#9fb0d0';
+    const ne = PLANET_NE[p.name] || p.name;
+    const sign = SIGN_NE[p.sign_number] || (p.sign_ne||p.sign||'—');
+    const house = p.house || '—';
+    const deg = p.sidereal_longitude != null ? fmtNum(p.sidereal_longitude % 30, 2) + '°' : '—';
+    const nak = p.nakshatra_ne || p.nakshatra || '—';
+    let status = '';
+    if (p.is_exalted) status += '<span class="badge badge-good">उच्च</span> ';
+    if (p.is_debilitated) status += '<span class="badge badge-bad">नीच</span> ';
+    if (p.is_own_sign) status += '<span class="badge badge-warn">स्वगृह</span> ';
+    if (p.is_retrograde) status += '<span class="badge badge-neu">वक्री</span> ';
+    if (p.is_combust) status += '<span class="badge badge-bad">अस्त</span> ';
+    html += `<tr>
+      <td><span class="planet-dot" style="background:${col};box-shadow:0 0 8px ${col}"></span>${esc(ne)}</td>
+      <td>${esc(sign)}</td><td>${esc(String(house))}</td>
+      <td>${deg}</td><td>${esc(nak)}</td><td>${status||'—'}</td>
+    </tr>`;
+  });
+
+  html += `</tbody></table></div>`;
+
+  if (lagna.longitude != null) {
+    html += `<div class="sec-title">लग्न</div>
+    <div class="info-row">
+      <div class="info-box"><label>राशि</label><b>${esc(lagna.sign_ne||SIGN_NE[lagna.sign_number]||'—')}</b></div>
+      <div class="info-box"><label>डिग्री</label><b>${fmtNum(lagna.longitude%30,2)}°</b></div>
+      <div class="info-box"><label>नक्षत्र</label><b>${esc(lagna.nakshatra_ne||lagna.nakshatra||'—')}</b></div>
+    </div>`;
+  }
+
+  $('pane-planets').innerHTML = html;
+}
+
+function renderChart(d) {
+  // North Indian chart (diamond shape)
+  const planets = d.planets || [];
+  const lagna = d.lagna || {};
+  const lagnaSign = lagna.sign_number || 1;
+
+  // Build houses with their sign numbers
+  const houseMap = {}; // house# -> [planet names]
+  planets.forEach(p => {
+    const h = p.house;
+    if (h) { if (!houseMap[h]) houseMap[h] = []; houseMap[h].push(p); }
+  });
+
+  const size = 300;
+  const c = size / 2;
+
+  // North Indian chart positions (12 triangular houses)
+  // Each house is a triangle/quadrilateral
+  const houseSignOf = h => ((lagnaSign - 1 + h - 1) % 12) + 1;
+
+  // Vertices for North Indian chart triangles
+  const cells = {
+    1:  [[c,0],[size,0],[c,c]], // top center → Lagna (1st house)
+    2:  [[size,0],[size,c],[c,c]], // top right
+    3:  [[size,c],[size,size],[c,c]], // right
+    4:  [[size,size],[c,size],[c,c]], // bottom right
+    5:  [[c,size],[0,size],[c,c]], // bottom center
+    6:  [[0,size],[0,c],[c,c]], // bottom left
+    7:  [[0,c],[0,0],[c,c]], // left
+    8:  [[0,0],[c,0],[c,c]], // top left
+    9:  [[c,0],[size,0],[c,c]], // duplicate — reuse outer
+    10: [[0,0],[c,0],[0,c]],
+    11: [[0,c],[0,size],[c,c]],
+    12: [[c,0],[0,0],[c,c]]
+  };
+
+  // Correct North Indian layout
+  const niCells = {
+    1:  `M${c},0 L${size},0 L${c},${c} Z`,
+    2:  `M${size},0 L${size},${c} L${c},${c} Z`,
+    3:  `M${size},${c} L${size},${size} L${c},${c} Z`,
+    4:  `M${size},${size} L${c},${size} L${c},${c} Z`,
+    5:  `M${c},${size} L0,${size} L${c},${c} Z`,
+    6:  `M0,${size} L0,${c} L${c},${c} Z`,
+    7:  `M0,${c} L0,0 L${c},${c} Z`,
+    8:  `M0,0 L${c},0 L${c},${c} Z`,
+    9:  `M${c},0 L${size},0 L${size/2},${c/2} Z`,
+    10: `M${size},0 L${size},${size} L${c},${c} Z`,
+    11: `M${size},${size} L0,${size} L${c},${c} Z`,
+    12: `M0,${size} L0,0 L${c},${c} Z`,
+  };
+
+  // House label positions
+  const housePos = {
+    1:[c,c*0.5], 2:[c*1.65,c*0.35], 3:[c*1.78,c],
+    4:[c*1.65,c*1.65], 5:[c,c*1.78], 6:[c*0.35,c*1.65],
+    7:[c*0.22,c], 8:[c*0.35,c*0.35],
+    9:[c,c*0.5], 10:[c*1.78,c], 11:[c,c*1.78], 12:[c*0.22,c]
+  };
+
+  // Simpler: use a classic North Indian rectangular grid  
+  // 4x4 grid where corners & center are merged
+  const svgSize = 320;
+  const cell = svgSize / 4;
+  
+  // Define the 12 house rectangles in the 4x4 grid
+  const houseRects = {
+    1:  {x:cell,   y:0,      w:cell*2, h:cell},     // top center (2 cells wide)
+    2:  {x:cell*3, y:0,      w:cell,   h:cell},     // top right corner
+    3:  {x:cell*3, y:cell,   w:cell,   h:cell*2},   // right (2 cells tall)
+    4:  {x:cell*3, y:cell*3, w:cell,   h:cell},     // bottom right corner
+    5:  {x:cell,   y:cell*3, w:cell*2, h:cell},     // bottom center
+    6:  {x:0,      y:cell*3, w:cell,   h:cell},     // bottom left corner
+    7:  {x:0,      y:cell,   w:cell,   h:cell*2},   // left
+    8:  {x:0,      y:0,      w:cell,   h:cell},     // top left corner
+    9:  {x:cell,   y:cell,   w:cell,   h:cell},     // inner 2x2: top-left
+    10: {x:cell*2, y:cell,   w:cell,   h:cell},     // inner: top-right
+    11: {x:cell*2, y:cell*2, w:cell,   h:cell},     // inner: bottom-right
+    12: {x:cell,   y:cell*2, w:cell,   h:cell},     // inner: bottom-left
+  };
+
+  let svgCells = '';
+  for (let h = 1; h <= 12; h++) {
+    const r = houseRects[h];
+    const signNum = houseSignOf(h);
+    const isLagna = h === 1;
+    const fill = isLagna ? 'rgba(246,211,101,.08)' : 'rgba(14,20,32,.8)';
+    const stroke = isLagna ? 'rgba(246,211,101,.5)' : '#1e2d47';
+    const planetsHere = houseMap[h] || [];
+    
+    // Sign abbreviation
+    const signAbb = ['','मे','वृ','मि','क','सिं','क','तु','वृ','ध','म','कु','मी'][signNum];
+    const pText = planetsHere.map(p => {
+      const abbr = {Sun:'सू',Moon:'चं',Mars:'मं',Mercury:'बु',Jupiter:'गु',Venus:'शु',Saturn:'श',Rahu:'रा',Ketu:'के'}[p.name]||p.name.slice(0,2);
+      const col = PLANET_COLORS[p.name]||'#fff';
+      return `<tspan fill="${col}">${abbr}${p.is_retrograde?'(व)':''} </tspan>`;
+    }).join('');
+
+    const cx = r.x + r.w/2;
+    const cy = r.y + r.h/2;
+
+    svgCells += `
+      <rect x="${r.x+1}" y="${r.y+1}" width="${r.w-2}" height="${r.h-2}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1"/>
+      <text x="${cx}" y="${r.y+13}" text-anchor="middle" font-size="9" fill="#6b7fa0" font-weight="600">${signAbb} ${h}</text>
+      <text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="10" font-weight="600">${pText||''}</text>
+    `;
+  }
+
+  const html = `
+  <div class="sec-title">उत्तर भारतीय चार्ट</div>
+  <div class="chart-svg-wrap">
+    <svg viewBox="0 0 ${svgSize} ${svgSize}" xmlns="http://www.w3.org/2000/svg"
+         style="background:#07090e;border-radius:12px;border:1px solid #1e2d47">
+      ${svgCells}
+    </svg>
+  </div>
+  <p style="font-size:11px;color:#6b7fa0;text-align:center">सू=सूर्य चं=चन्द्र मं=मङ्गल बु=बुध गु=गुरु शु=शुक्र श=शनि रा=राहु के=केतु (व)=वक्री</p>`;
+
+  $('pane-chart').innerHTML = html;
+}
+
+function renderYogas(d) {
+  const yogas = d.yogas || [];
+  if (!yogas.length) {
+    $('pane-yogas').innerHTML = '<div class="error-box">कुनै योग भेटिएन।</div>';
+    return;
+  }
+
+  const auspicious = yogas.filter(y => y.nature === 'auspicious');
+  const challenging = yogas.filter(y => y.nature === 'challenging');
+  const others = yogas.filter(y => y.nature !== 'auspicious' && y.nature !== 'challenging');
+
+  let html = '';
+  if (auspicious.length) {
+    html += `<div class="sec-title">शुभ योग (${auspicious.length})</div>
+    <div class="yoga-grid">` + auspicious.map(y => yogaCard(y)).join('') + '</div>';
+  }
+  if (challenging.length) {
+    html += `<div class="sec-title">अशुभ / दोष (${challenging.length})</div>
+    <div class="yoga-grid">` + challenging.map(y => yogaCard(y)).join('') + '</div>';
+  }
+  if (others.length) {
+    html += `<div class="sec-title">अन्य (${others.length})</div>
+    <div class="yoga-grid">` + others.map(y => yogaCard(y)).join('') + '</div>';
+  }
+
+  $('pane-yogas').innerHTML = html;
+}
+
+function yogaCard(y) {
+  const cls = y.nature === 'auspicious' ? 'yoga-auspicious' : y.nature === 'challenging' ? 'yoga-challenging' : 'yoga-neutral';
+  return `<div class="yoga-card ${cls}">
+    <h4>${esc(y.name_en||y.name||'')}</h4>
+    <div class="ne">${esc(y.name_ne||'')}</div>
+    <p>${esc(y.description_ne||y.description_en||y.description||'')}</p>
+    ${y.remedy_ne ? `<p style="margin-top:6px;font-size:10px;color:#fbbf24">उपाय: ${esc(y.remedy_ne)}</p>` : ''}
+  </div>`;
+}
+
+function renderDasha(d) {
+  const dasha = Array.isArray(d.dasha) ? d.dasha : ((d.dasha && d.dasha.timeline) || []);
+  if (!dasha.length) {
+    $('pane-dasha').innerHTML = '<div class="error-box">दशा डेटा उपलब्ध छैन।</div>';
+    return;
+  }
+
+  let html = `<div class="sec-title">विंशोत्तरी दशा</div>`;
+
+  dasha.forEach(maha => {
+    const col = DASHA_COLORS[maha.lord] || '#9fb0d0';
+    const ne = PLANET_NE[maha.lord] || maha.lord;
+    const isActive = maha.is_active;
+    const startBs = maha.start_bs || maha.start?.slice(0,10) || '';
+    const endBs = maha.end_bs || maha.end?.slice(0,10) || '';
+
+    html += `<div class="dasha-row ${isActive ? 'dasha-active' : ''}">
+      <div class="dasha-dot" style="background:${col};color:${col}"></div>
+      <div class="dasha-info">
+        <b>${ne} दशा (${maha.total_years} वर्ष) ${isActive ? '← अहिले' : ''}</b>
+        <div class="dates">${startBs} — ${endBs}</div>`;
+
+    if (isActive && maha.children) {
+      html += `<div class="dasha-antar">`;
+      maha.children.forEach(antar => {
+        const aCol = DASHA_COLORS[antar.lord] || '#9fb0d0';
+        const aNe = PLANET_NE[antar.lord] || antar.lord;
+        const aActive = antar.is_active;
+        html += `<div class="dasha-antar-row ${aActive ? 'on' : ''}">
+          <div class="dasha-dot" style="width:7px;height:7px;background:${aCol};box-shadow:0 0 6px ${aCol}"></div>
+          <span>${aNe} ${aActive ? '← अहिले' : ''}</span>
+          <span style="margin-left:auto;color:#6b7fa0;font-size:9.5px">${antar.start_bs||''} — ${antar.end_bs||''}</span>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+
+    html += `</div></div>`;
+  });
+
+  $('pane-dasha').innerHTML = html;
+}
+
+function renderAshtakavarga(d) {
+  const avk = d.ashtakavarga || {};
+  // bhinnashtakavarga: per-planet scores {PlanetName: {total, scores:[12]}}
+  const bav = avk.bhinnashtakavarga || avk.planetary_avk || {};
+  // sarvashtakavarga: total by house — API uses avk.sav (12-element array) + avk.total_bindus
+  const savArr = avk.sav || [];
+  const totalBindus = avk.total_bindus || null;
+
+  let html = `<div class="sec-title">भिन्नाष्टकवर्ग</div><div class="avk-grid">`;
+  const planets = ['Sun','Moon','Mars','Mercury','Jupiter','Venus','Saturn'];
+  planets.forEach(p => {
+    const data = bav[p] || {};
+    const total = data.total || (data.scores ? data.scores.reduce((a,b)=>a+b,0) : '—');
+    const col = PLANET_COLORS[p];
+    html += `<div class="avk-box">
+      <div class="pname" style="color:${col}">${PLANET_NE[p]}</div>
+      <div class="score" style="color:${col}">${total}</div>
+      <div class="max">/ 56</div>
+    </div>`;
+  });
+  html += '</div>';
+
+  if (savArr.length) {
+    html += `<div class="sec-title">सर्वाष्टकवर्ग (भाव बिन्दु)</div>`;
+    if (totalBindus != null) {
+      html += `<div class="info-row"><div class="info-box"><label>कुल बिन्दु</label><b>${totalBindus}</b><small>/ 337</small></div></div>`;
+    }
+    html += `<div style="overflow-x:auto"><table class="ktable"><thead><tr>`;
+    for (let h=1;h<=12;h++) html += `<th>भ ${h}</th>`;
+    html += '</tr></thead><tbody><tr>';
+    savArr.forEach((sc, i) => {
+      const good = typeof sc === 'number' && sc >= 25;
+      html += `<td style="text-align:center;color:${good?'#34d399':'#fb7185'};font-weight:600">${sc}</td>`;
+    });
+    html += '</tr></tbody></table></div>';
+  }
+
+  $('pane-ashtakavarga').innerHTML = html || '<div class="error-box">अष्टकवर्ग डेटा उपलब्ध छैन।</div>';
+}
+
+function renderShadbala(d) {
+  const sb = d.shadbala || {};
+  // sb.planets is an object {PlanetName: {...}}, convert to array
+  const planetsObj = sb.planets || {};
+  const breakdown = Array.isArray(sb.breakdown) ? sb.breakdown :
+    Object.keys(planetsObj).map(name => ({ planet: name, name, ...planetsObj[name] }));
+
+  if (!breakdown.length) {
+    $('pane-shadbala').innerHTML = '<div class="error-box">षड्बल डेटा उपलब्ध छैन।</div>';
+    return;
+  }
+
+  let html = `<div class="sec-title">षड्बल (Shadbala)</div>
+  <div style="overflow-x:auto"><table class="ktable"><thead><tr>
+    <th>ग्रह</th><th>कुल (रूपा)</th><th>आवश्यक</th><th>स्थिति</th>
+    <th>स्थान बल</th><th>दिग्बल</th><th>काल बल</th>
+  </tr></thead><tbody>`;
+
+  breakdown.forEach(p => {
+    const ne = PLANET_NE[p.planet||p.name] || p.planet || p.name;
+    const col = PLANET_COLORS[p.planet||p.name] || '#9fb0d0';
+    const total = p.total_rupas || p.total_rupa || p.total || '—';
+    const req = p.required_rupas || p.required_rupa || p.required || '—';
+    const strong = typeof total === 'number' && typeof req === 'number' && total >= req;
+    const sthana = p.sthana_bala || p.sthana_bala_rupa || p.sthana || '—';
+    const dig = p.dig_bala || p.dig_bala_rupa || p.dig || '—';
+    const kala = p.kala_bala || p.kala_bala_rupa || p.kala || '—';
+
+    html += `<tr>
+      <td><span class="planet-dot" style="background:${col}"></span>${esc(ne)}</td>
+      <td style="font-weight:700;color:${col}">${typeof total==='number'?total.toFixed(2):total}</td>
+      <td>${typeof req==='number'?req.toFixed(2):req}</td>
+      <td><span class="badge ${strong?'badge-good':'badge-bad'}">${strong?'बलवान':'दुर्बल'}</span></td>
+      <td>${typeof sthana==='number'?sthana.toFixed(2):sthana}</td>
+      <td>${typeof dig==='number'?dig.toFixed(2):dig}</td>
+      <td>${typeof kala==='number'?kala.toFixed(2):kala}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table></div>';
+  $('pane-shadbala').innerHTML = html;
+}
+
+function renderPanchang(d) {
+  const pa = d.panchang || {};
+  if (!Object.keys(pa).length) {
+    $('pane-panchang').innerHTML = '<div class="error-box">पञ्चाङ्ग डेटा उपलब्ध छैन।</div>';
+    return;
+  }
+
+  const row = (label, val) => val ? `<div class="info-box"><label>${label}</label><b>${esc(String(val))}</b></div>` : '';
+
+  let html = `<div class="sec-title">पञ्चाङ्ग</div><div class="info-row">
+    ${row('तिथि', (pa.tithi && pa.tithi.nepali) || pa.tithi_ne || pa.tithi)}
+    ${row('वार', (pa.vara && pa.vara.nepali) || pa.vara_ne || pa.vara)}
+    ${row('नक्षत्र', (pa.nakshatra && pa.nakshatra.nepali) || pa.nakshatra_ne || pa.nakshatra)}
+    ${row('योग', (pa.yoga && pa.yoga.nepali) || pa.yoga_ne || pa.yoga)}
+    ${row('करण', (pa.karana && pa.karana.nepali) || pa.karana_ne || pa.karana)}
+    ${row('सूर्योदय', pa.sunrise)}
+    ${row('सूर्यास्त', pa.sunset)}
+    ${row('चन्द्रोदय', pa.moonrise)}
+    ${row('राहुकाल', pa.rahukaal||pa.rahu_kaal)}
+    ${row('यमगण्ड', pa.yamaganda)}
+  </div>`;
+
+  if (pa.abhijit_muhurta) {
+    html += `<div class="sec-title">अभिजित मुहूर्त</div>
+    <div class="info-row">
+      ${row('शुरु', pa.abhijit_muhurta.start)}
+      ${row('अन्त', pa.abhijit_muhurta.end)}
+    </div>`;
+  }
+
+  $('pane-panchang').innerHTML = html;
+}
+</script>
+</body>
+</html>

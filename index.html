@@ -1470,11 +1470,11 @@
       .kun-card {
         max-height: calc(100vh - 16px);
         max-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
-        border-radius: 16px;
+        border-radius: 16px 16px 0 0;
       }
 
       .kun-head {
-        padding: 14px 14px 10px;
+        padding: 14px 16px 10px;
       }
 
       .kun-body {
@@ -3021,6 +3021,28 @@
       }
 
       .kun-wrap .btn-label {
+        display: none;
+      }
+
+      /* Kundali modal mobile-friendly */
+      .kun-card {
+        width: 100%;
+        max-width: 100%;
+        max-height: calc(100dvh - 20px);
+        border-radius: 14px 14px 0 0;
+        margin-top: auto;
+      }
+      #kun-modal {
+        align-items: flex-end;
+        padding: 0;
+      }
+      .kun-grid2 {
+        grid-template-columns: 1fr;
+      }
+      .kun-f { font-size: 14px; }
+      .kun-f input, .kun-f select { font-size: 15px; }
+
+      #hcheena .btn-label {
         display: none;
       }
 
@@ -4986,6 +5008,14 @@
             <button class="kun-item" id="kun-open">Open</button>
           </div>
         </span>
+        <button id="hcheena" class="btn btn-ghost" title="चिना — कुण्डली एप खोल्नुहोस्" aria-label="चिना कुण्डली">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <line x1="12" y1="3" x2="12" y2="21"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <path d="M12 3 Q18 7 18 12 Q18 17 12 21 Q6 17 6 12 Q6 7 12 3Z" stroke-width="1.5" opacity="0.6"/>
+          </svg><span class="btn-label">चिना</span>
+        </button>
         <button id="hchat" class="btn btn-ghost" title="AI Writer" aria-label="AI Writer">
           <svg class="ic">
             <use href="#i-sparkles"></use>
@@ -5145,6 +5175,7 @@
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
             <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
           </select>
+          <p class="ch-note">Model व्यस्त भए वा जवाफ नआए अरू model स्वतः प्रयास हुन्छ।</p>
         </div>
         <div id="ch_log"></div>
         <div class="ch-chips" id="ch_chips"></div>
@@ -8463,7 +8494,31 @@ ${dateLine}
       if (missing.length) throw new Error('Gemini ले सबै १२ राशिको ४/४ बुँदा दिएन (' + missing.join(', ') + ')।');
       return out;
     }
-    const RASHI_MODEL_FALLBACKS = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+    /* One ordered model list for every Gemini call. The selected model is
+       always tried first; the other models in the AI settings dropdown come
+       next, then a small legacy tail. A busy, missing or broken model is
+       skipped automatically instead of stopping the whole request. */
+    const GEMINI_MODEL_TAIL = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-flash-latest'];
+    function geminiModelOrder(selected) {
+      const sel = String(selected || '').trim() || 'gemini-2.5-flash';
+      let opts = [];
+      try { opts = [...document.querySelectorAll('#ch_gm option')].map(o => o.value.trim()).filter(Boolean) } catch (e) { }
+      return [...new Set([sel, ...opts, ...GEMINI_MODEL_TAIL])];
+    }
+    /* True only when another model is worth trying. Bad API keys, blocked
+       projects and permission failures fail the same way on every model, so
+       those stop immediately and show the real error. */
+    function geminiShouldFallback(status, msg) {
+      const m = String(msg || '');
+      if (status === 401 || status === 403) return false;
+      if (status === 404) return true;
+      if ([408, 409, 425, 429, 500, 502, 503, 504].includes(status)) return true;
+      if (status === 400) {
+        if (/api[ _-]?key|permission|unauthori[sz]ed|forbidden|billing/i.test(m)) return false;
+        return /(thinking|responseMimeType|response_mime_type|not supported|unsupported|not found|unknown model|invalid model|model.*(?:error|invalid|not)|high demand|busy|overload|quota|resource_exhausted)/i.test(m);
+      }
+      return /high demand|unavailable|overloaded|overload|quota|resource_exhausted|timed? ?out|timeout|network|fetch failed|failed to fetch/i.test(m);
+    }
     function rashiAttempt(signal, ms) {
       const ctl = new AbortController();
       const onAbort = () => ctl.abort();
@@ -8489,15 +8544,15 @@ ${dateLine}
       const bsStr = neNum(bs.y) + ' ' + BS_MONTHS[bs.m - 1] + ' ' + neNum(bs.d);
       const user = rashiPrompt(bs);
       const context = `Request context: Bikram Sambat date ${bsStr}; Gregorian date ${adStr}; weekday ${wd} (${wdEn}); location Nepal (Asia/Kathmandu). Use these exact values for the day's planetary positions and Moon transit.`;
-      const models = [selected, ...RASHI_MODEL_FALLBACKS.filter(m => m !== selected)];
+      const models = geminiModelOrder(selected);
       let lastErr = null;
       for (let mi = 0; mi < models.length; mi++) {
         const model = models[mi];
         if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
         if (onProgress) onProgress(mi === 0
           ? 'Gemini ले ' + bsStr + ' का लागि १२ राशिको भविष्यफल लेख्दैछ…'
-          : 'पहिलो Gemini model व्यस्त छ — अर्को model बाट प्रयास गर्दै…');
-        const attempt = rashiAttempt(signal, mi === 0 ? 15000 : 35000);
+          : 'अघिल्लो model सफल भएन — ' + model + ' बाट प्रयास गर्दै…');
+        const attempt = rashiAttempt(signal, mi === 0 ? 25000 : 40000);
         try {
           const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
             method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, signal: attempt.signal,
@@ -8514,8 +8569,8 @@ ${dateLine}
           let j = null; try { j = await r.json() } catch (e) { }
           if (!r.ok) {
             const rawMsg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
-            lastErr = new Error(/high demand|UNAVAILABLE|overloaded/i.test(rawMsg) ? 'Gemini model अहिले व्यस्त छ।' : rawMsg);
-            if ([404, 429, 500, 502, 503, 504].includes(r.status) || (r.status === 400 && /thinking/i.test(rawMsg))) continue;
+            lastErr = new Error(/high demand|UNAVAILABLE|overloaded|quota|resource_exhausted/i.test(rawMsg) ? 'Gemini model अहिले व्यस्त छ।' : rawMsg);
+            if (geminiShouldFallback(r.status, rawMsg)) continue;
             throw lastErr;
           }
           if (j && j.promptFeedback && j.promptFeedback.blockReason) throw new Error('Gemini ले यो अनुरोध अस्वीकार गर्यो: ' + j.promptFeedback.blockReason);
@@ -8536,6 +8591,7 @@ ${dateLine}
           attempt.done();
         }
       }
+      if (lastErr && models.length > 1) throw new Error(lastErr.message + ' (सबै ' + models.length + ' model प्रयास गरियो)');
       throw lastErr || new Error('Gemini बाट जवाफ आएन।');
     }
     function autoGen(aiPics) {
@@ -9715,6 +9771,8 @@ ${dateLine}
     $('hnew').onclick = async () => { await saveNow(true); newProject() };
     let kunOpen = false;
     $('hkun').onclick = e => { e.stopPropagation(); kunOpen = !kunOpen; $('kun-menu').hidden = !kunOpen; };
+    // चिना button: opens Kundali Builder with "New" form directly
+    $('hcheena').onclick = () => { kunOpenModal(); };
     document.addEventListener('click', e => {
       if (!kunOpen) return;
       if (!e.target.closest('#kun-menu') && !e.target.closest('#hkun')) {
@@ -12046,12 +12104,12 @@ EXAMPLE:
       const ck = [selected, sign.key, type.id, period.key].join('|');
       if (ZR_CACHE.has(ck)) return ZR_CACHE.get(ck);
       const user = zrPrompt(sign, type, period);
-      const models = [selected, ...RASHI_MODEL_FALLBACKS.filter(m => m !== selected)];
+      const models = geminiModelOrder(selected);
       let lastErr = null;
       for (let mi = 0; mi < models.length; mi++) {
         const model = models[mi];
         if (signal && signal.aborted) throw new DOMException('Aborted', 'AbortError');
-        if (onProgress) onProgress(mi === 0 ? zrWorkingLabel(sign, type) : 'पहिलो Gemini model व्यस्त छ — अर्को model बाट प्रयास गर्दै…');
+        if (onProgress) onProgress(mi === 0 ? zrWorkingLabel(sign, type) : 'अघिल्लो model सफल भएन — ' + model + ' बाट प्रयास गर्दै…');
         const attempt = rashiAttempt(signal, mi === 0 ? 25000 : 45000);
         try {
           const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
@@ -12069,8 +12127,8 @@ EXAMPLE:
           let j = null; try { j = await r.json() } catch (e) { }
           if (!r.ok) {
             const rawMsg = (j && j.error && j.error.message) || ('HTTP ' + r.status);
-            lastErr = new Error(/high demand|UNAVAILABLE|overloaded/i.test(rawMsg) ? 'Gemini model अहिले व्यस्त छ।' : rawMsg);
-            if ([404, 429, 500, 502, 503, 504].includes(r.status) || (r.status === 400 && /thinking|responseMimeType|response_mime_type/i.test(rawMsg))) continue;
+            lastErr = new Error(/high demand|UNAVAILABLE|overloaded|quota|resource_exhausted/i.test(rawMsg) ? 'Gemini model अहिले व्यस्त छ।' : rawMsg);
+            if (geminiShouldFallback(r.status, rawMsg)) continue;
             throw lastErr;
           }
           if (j && j.promptFeedback && j.promptFeedback.blockReason) throw new Error('Gemini ले यो अनुरोध अस्वीकार गर्यो: ' + j.promptFeedback.blockReason);
@@ -12093,6 +12151,7 @@ EXAMPLE:
           attempt.done();
         }
       }
+      if (lastErr && models.length > 1) throw new Error(lastErr.message + ' (सबै ' + models.length + ' model प्रयास गरियो)');
       throw lastErr || new Error('Gemini बाट जवाफ आएन।');
     }
     async function zrMakeSlides() {
@@ -12211,31 +12270,72 @@ EXAMPLE:
       const sysTxt = SYS + (ctxTxt ? '\n\nCURRENT EDITOR TEXT (edit or extend this when asked):\n' + ctxTxt : '');
       const contents = chatH.slice(-10).map(m => ({ role: m.role == 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] }));
       chatAC = new AbortController(); $('ch_send').textContent = 'Stop'; $('ch_stat').textContent = 'thinking…';
-      let full = '';
-      try {
-        if (!key) throw new Error('No API key. Click the ⚙ button and paste your Gemini API key.');
-        const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent($('ch_gm').value.trim()) + ':streamGenerateContent?alt=sse', {
-          method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, signal: chatAC.signal,
-          body: JSON.stringify({ systemInstruction: { parts: [{ text: sysTxt }] }, contents, generationConfig: { temperature: 0.6, topP: 0.9, maxOutputTokens: 8192 } })
-        });
-        if (!r.ok) throw new Error('HTTP ' + r.status + ' ' + (await r.text()).slice(0, 200));
-        const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
-        for (; ;) {
-          const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
-          while ((i = buf.indexOf('\n')) >= 0) {
-            let ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!ln.startsWith('data:')) continue;
-            ln = ln.slice(5).trim(); if (!ln || ln == '[DONE]') continue;
-            const j = JSON.parse(ln); if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
-            const ps = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
-            const tx = ps ? ps.map(p => p.text || '').join('') : '';
-            if (tx) { full += tx; bub.textContent = full; $('ch_log').scrollTop = 1e9; $('ch_stat').textContent = 'writing…' }
+      let full = '', lastErr = null, tried = 0;
+      const models = geminiModelOrder($('ch_gm').value);
+      if (!key) {
+        lastErr = new Error('No API key. Click the ⚙ button and paste your Gemini API key.');
+      } else {
+        for (let mi = 0; mi < models.length; mi++) {
+          if (chatAC.signal.aborted) break;
+          const model = models[mi];
+          tried++;
+          full = ''; bub.textContent = '…';
+          $('ch_stat').textContent = mi === 0 ? 'thinking…' : model + ' बाट प्रयास गर्दै…';
+          const attempt = rashiAttempt(chatAC.signal, mi === 0 ? 30000 : 45000);
+          try {
+            const r = await fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':streamGenerateContent?alt=sse', {
+              method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key }, signal: attempt.signal,
+              body: JSON.stringify({ systemInstruction: { parts: [{ text: sysTxt }] }, contents, generationConfig: { temperature: 0.6, topP: 0.9, maxOutputTokens: 8192 } })
+            });
+            if (!r.ok) {
+              let raw = ''; try { raw = await r.text() } catch (e) { }
+              let j = null; try { j = JSON.parse(raw) } catch (e) { }
+              const msg = (j && j.error && j.error.message) || raw.slice(0, 200) || ('HTTP ' + r.status);
+              lastErr = new Error(/high demand|UNAVAILABLE|overloaded|quota|resource_exhausted/i.test(msg) ? 'Gemini model अहिले व्यस्त छ।' : msg);
+              if (geminiShouldFallback(r.status, msg)) continue;
+              break;
+            }
+            const rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+            for (; ;) {
+              const { done, value } = await rd.read(); if (done) break; buf += dec.decode(value, { stream: true }); let i;
+              while ((i = buf.indexOf('\n')) >= 0) {
+                let ln = buf.slice(0, i).trim(); buf = buf.slice(i + 1); if (!ln.startsWith('data:')) continue;
+                ln = ln.slice(5).trim(); if (!ln || ln == '[DONE]') continue;
+                const j = JSON.parse(ln); if (j.error) throw new Error(j.error.message || JSON.stringify(j.error));
+                const fb = j.promptFeedback && j.promptFeedback.blockReason;
+                if (fb) throw new Error('Gemini ले यो अनुरोध अस्वीकार गर्यो: ' + fb);
+                const ps = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts;
+                const tx = ps ? ps.map(p => p.text || '').join('') : '';
+                if (tx) { full += tx; bub.textContent = full; $('ch_log').scrollTop = 1e9; $('ch_stat').textContent = 'writing…' }
+              }
+            }
+            if (!full.trim()) { lastErr = new Error('Gemini ले खाली जवाफ फर्कायो।'); continue; }
+            chatH.push({ role: 'assistant', content: full });
+            addActions(bub, full);
+            if ($('ch_auto').checked) applyAI(full, false);
+            lastErr = null;
+            break;
+          } catch (e) {
+            if (e && e.name == 'AbortError') {
+              if (chatAC.signal.aborted) {
+                bub.textContent = (full || '') + ' [stopped]';
+                if (full) chatH.push({ role: 'assistant', content: full });
+                lastErr = null;
+                break;
+              }
+              lastErr = new Error('Gemini ले समयमा जवाफ दिएन।');
+              continue;
+            }
+            if (e === lastErr) break;
+            lastErr = e;
+          } finally {
+            attempt.done();
           }
         }
-        chatH.push({ role: 'assistant', content: full });
-        if (full.trim()) { addActions(bub, full); if ($('ch_auto').checked) applyAI(full, false) } else bub.textContent = '(empty answer)';
-      } catch (e) {
-        if (e.name == 'AbortError') { bub.textContent = (full || '') + ' [stopped]'; if (full) chatH.push({ role: 'assistant', content: full }) }
-        else { bub.className = 'm a err'; bub.textContent = 'Gemini error: ' + e.message + '\n\nCheck your API key (⚙ settings), the model name, and your internet connection.' }
+      }
+      if (lastErr) {
+        bub.className = 'm a err';
+        bub.textContent = 'Gemini error: ' + lastErr.message + (tried > 1 ? '\n\nसबै ' + tried + ' model प्रयास गरियो।' : '') + '\n\nAPI key (⚙ settings), model name र internet जाँच्नुहोस्।';
       }
       chatAC = null; $('ch_send').textContent = 'Send'; $('ch_stat').textContent = ''; $('ch_log').scrollTop = 1e9;
     }

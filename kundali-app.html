@@ -370,6 +370,35 @@ body {
   color: var(--bad); font-size: 13px;
 }
 
+/* ── Saved Kundalis ── */
+.saved-title {
+  font-size: 12px; font-weight: 700; color: var(--mut);
+  text-transform: uppercase; letter-spacing: .05em;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+}
+.saved-count {
+  background: var(--panel3); border: 1px solid var(--line);
+  border-radius: 99px; padding: 1px 7px;
+  font-size: 11px; color: var(--dim);
+}
+.saved-grid { display: flex; flex-direction: column; gap: 8px; }
+.saved-card {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 14px; cursor: pointer;
+  transition: border-color .15s;
+}
+.saved-card:hover { border-color: var(--gold); }
+.saved-info { flex: 1; min-width: 0; }
+.saved-info b { display: block; font-size: 14px; color: var(--fg); }
+.saved-info small { font-size: 11px; color: var(--dim); }
+.saved-del {
+  background: none; border: none; color: var(--dim); font-size: 20px;
+  cursor: pointer; padding: 2px 6px; border-radius: 6px; line-height: 1;
+  flex: 0 0 auto;
+}
+.saved-del:hover { color: var(--bad); background: rgba(251,113,133,.1); }
+
 /* ── Responsive ── */
 @media (max-width: 540px) {
   .kun-grid2 { grid-template-columns: 1fr; }
@@ -399,6 +428,9 @@ body {
       <b>चिना — कुण्डली</b>
       <span>पाराशर ज्योतिष · Swiss Ephemeris</span>
     </div>
+    <button class="btn-icon" id="btn-new" title="नयाँ कुण्डली">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    </button>
     <button class="btn-icon" id="btn-back" title="फर्कनुहोस्" onclick="goBack()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
         <path d="M19 12H5M12 5l-7 7 7 7"/>
@@ -407,6 +439,9 @@ body {
   </header>
 
   <div class="main">
+    <!-- SAVED KUNDALIS -->
+    <div id="saved-section" class="form-wrap" hidden></div>
+
     <!-- FORM -->
     <div id="form-section" class="form-wrap">
       <div class="card">
@@ -969,6 +1004,103 @@ $('kf_district').addEventListener('change', kunOnDistrictChanged);
 $('kf_city').addEventListener('change', kunApplyCityChoice);
 $('kf_custom').addEventListener('change', () => kunSetCustom($('kf_custom').checked));
 
+// ── Saved Kundalis ──
+const KUN_SAVED_KEY = 'kundali_saved_v1';
+function kunGetSaved() { try { return JSON.parse(localStorage.getItem(KUN_SAVED_KEY)) || []; } catch(e) { return []; } }
+function kunSaveEntry(params) {
+  const list = kunGetSaved();
+  const entry = {
+    id: Date.now(),
+    name: params.name,
+    birth_date: params.birth_date,
+    birth_place: params.birth_place,
+    saved_at: new Date().toISOString(),
+    params: params
+  };
+  list.unshift(entry);
+  if (list.length > 20) list.length = 20;
+  try { localStorage.setItem(KUN_SAVED_KEY, JSON.stringify(list)); } catch(e) {}
+}
+function kunDeleteEntry(id) {
+  const list = kunGetSaved().filter(e => e.id !== id);
+  try { localStorage.setItem(KUN_SAVED_KEY, JSON.stringify(list)); } catch(e) {}
+}
+function renderSavedList() {
+  const list = kunGetSaved();
+  const sec = $('saved-section');
+  if (!list.length) { sec.hidden = true; return; }
+  sec.hidden = false;
+  sec.innerHTML = `
+    <div class="saved-title">सेभ गरिएका कुण्डलीहरू <span class="saved-count">${list.length}</span></div>
+    <div class="saved-grid">
+      ${list.map(e => `
+        <div class="saved-card" data-id="${e.id}">
+          <div class="saved-info">
+            <b>${esc(e.name)}</b>
+            <small>${esc(e.birth_date || '')}${e.birth_place ? ' · ' + esc(e.birth_place) : ''}</small>
+          </div>
+          <button class="saved-del" data-del="${e.id}" title="हटाउनुहोस्">×</button>
+        </div>
+      `).join('')}
+    </div>`;
+  sec.querySelectorAll('.saved-card').forEach(card => {
+    card.addEventListener('click', async (e) => {
+      if (e.target.closest('.saved-del')) return;
+      const id = +card.dataset.id;
+      const entry = kunGetSaved().find(x => x.id === id);
+      if (!entry) return;
+      await loadAndCalculate(entry.params);
+    });
+  });
+  sec.querySelectorAll('.saved-del').forEach(btn => {
+    btn.addEventListener('click', e => {
+      e.stopPropagation();
+      kunDeleteEntry(+btn.dataset.del);
+      renderSavedList();
+    });
+  });
+}
+async function loadAndCalculate(params) {
+  $('kf_name').value = params.name || '';
+  kunGender = params.gender || 'male';
+  $('kf_gender').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.g === kunGender));
+  if (params.birth_date) {
+    kunSetMode('ad');
+    $('kf_ad').value = params.birth_date;
+  }
+  if (params.birth_time) $('kf_time').value = params.birth_time;
+  ['kf_lat','kf_lon','kf_tz'].forEach(id => { $(id).readOnly = false; });
+  $('kf_lat').value = params.latitude || '';
+  $('kf_lon').value = params.longitude || '';
+  $('kf_tz').value = params.timezone || '';
+  ['kf_lat','kf_lon','kf_tz'].forEach(id => { $(id).readOnly = true; });
+  $('form-section').scrollIntoView({ behavior: 'smooth' });
+  $('loading').classList.add('show');
+  try {
+    const res = await fetch('/api/kundali/calculate', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(params)
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) throw new Error(data.error || data.detail || 'Server error');
+    kunData = data;
+    renderResults(data, params.name);
+  } catch(e) {
+    $('kf_err').textContent = e.message;
+  } finally {
+    $('loading').classList.remove('show');
+  }
+}
+
+// "+" new kundali button
+$('btn-new').onclick = () => {
+  $('kf_name').value = '';
+  kunSetMode('bs');
+  $('results').classList.remove('show');
+  $('form-section').style.display = '';
+  $('form-section').scrollIntoView({ behavior: 'smooth' });
+};
+
 // ── Submit ──
 $('btn-calc').onclick = async () => {
   const err = $('kf_err'), btn = $('btn-calc');
@@ -1036,6 +1168,8 @@ $('btn-calc').onclick = async () => {
       if (!res.ok || data.error) throw new Error(data.error || data.detail || 'Server error');
       kunData = data;
       renderResults(data, name);
+      kunSaveEntry(params, data);
+      renderSavedList();
     } finally {
       $('loading').classList.remove('show');
       btn.disabled = false; btn.textContent = old;
@@ -1047,6 +1181,8 @@ $('btn-calc').onclick = async () => {
 
 // ── Init on page load ──
 (async () => {
+  // Show saved kundalis immediately
+  renderSavedList();
   // Default to BS mode
   kunSetMode('bs');
   // Set today's AD date (used if user switches to AD)

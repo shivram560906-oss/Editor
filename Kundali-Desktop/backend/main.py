@@ -1,4 +1,12 @@
 from pathlib import Path
+import sys
+import os
+
+# Ensure the backend directory is always on sys.path so that
+# `from calculator import ...` works regardless of how uvicorn is invoked.
+_BACKEND_DIR = Path(__file__).resolve().parent
+if str(_BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_DIR))
 
 import uvicorn
 from fastapi import FastAPI, Response, status

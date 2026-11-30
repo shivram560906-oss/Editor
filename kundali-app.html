@@ -1425,7 +1425,7 @@ function renderChart(d) {
 }
 
 function renderYogas(d) {
-  const yogas = d.yogas || [];
+  const yogas = d.parashara_yogas || d.yogas || [];
   if (!yogas.length) {
     $('pane-yogas').innerHTML = '<div class="error-box">कुनै योग भेटिएन।</div>';
     return;

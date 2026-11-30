@@ -582,7 +582,7 @@ def get_planet_exaltation_debilitation(planet_name: str, sign_number: int) -> st
     # Previously this function had its own local dict (Rahu=Taurus/2, Ketu=Scorpio/8)
     # which contradicted constants.py (Rahu=Gemini/3, Ketu=Sagittarius/9).
     # Both are now aligned: Rahu=Taurus(2), Ketu=Scorpio(8) per BPHS Ch.3.
-    from .calculator.constants import EXALTATION_SIGNS, DEBILITATION_SIGNS
+    from calculator.constants import EXALTATION_SIGNS, DEBILITATION_SIGNS
     if EXALTATION_SIGNS.get(planet_name) == sign_number:
         return "exalted"
     elif DEBILITATION_SIGNS.get(planet_name) == sign_number:

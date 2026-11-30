@@ -9,10 +9,12 @@
 <style>
 :root {
   --bg: #07090e; --panel: #0e1420; --panel2: #131b2a; --panel3: #192336;
-  --line: #1e2d47; --line2: #2a3d5c;
-  --fg: #eef4ff; --mut: #9fb0d0; --dim: #6b7fa0;
+  --panel-2: #131b2a;
+  --line: #1e2d47; --line-2: #2a3d5c; --line2: #2a3d5c;
+  --fg: #eef4ff; --mut: #9fb0d0; --mut-2: #7183a8; --dim: #6b7fa0;
   --gold: #f6d365; --gold2: #e8b923; --cyan: #6ee7ff;
   --good: #34d399; --bad: #fb7185; --warn: #fbbf24;
+  --ac: #f6d365; --ac-soft: rgba(246,211,101,.12);
   --r: 14px; --r-sm: 9px;
   --safe-t: env(safe-area-inset-top, 0px);
   --safe-b: env(safe-area-inset-bottom, 0px);
@@ -25,6 +27,7 @@ body {
   -webkit-text-size-adjust: 100%; overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
 }
+
 /* ── Top bar ── */
 .topbar {
   position: sticky; top: 0; z-index: 100;
@@ -70,48 +73,148 @@ body {
   display: flex; align-items: center; gap: 7px;
 }
 .card-title svg { width: 15px; height: 15px; opacity: .8; }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.field { display: flex; flex-direction: column; gap: 4px; }
-.field label { font-size: 11.5px; color: var(--mut); font-weight: 600; }
-.field input, .field select, .field textarea {
-  background: var(--panel2); border: 1px solid var(--line);
-  color: var(--fg); border-radius: var(--r-sm);
-  padding: 9px 11px; font: inherit; font-size: 14px; outline: none;
-  -webkit-appearance: none; appearance: none;
+
+/* ── Kundali Form CSS (from index.html) ── */
+.kun-grid2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
 }
-.field input:focus, .field select:focus {
-  border-color: rgba(110,231,255,.5); box-shadow: 0 0 0 3px rgba(110,231,255,.08);
+.kun-grid3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
 }
-.radio-row { display: flex; gap: 6px; flex-wrap: wrap; }
-.radio-btn {
-  display: inline-flex; align-items: center; gap: 5px;
-  padding: 7px 12px; border-radius: 999px; cursor: pointer;
-  border: 1px solid var(--line); background: var(--panel2);
-  color: var(--mut); font: inherit; font-size: 12px; font-weight: 600;
+.kun-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-.radio-btn input { display: none; }
-.radio-btn.on { color: #17100a; background: var(--gold); border-color: transparent; }
-.city-wrap { position: relative; }
-.city-results {
-  position: absolute; left: 0; right: 0; top: 100%; z-index: 50;
-  background: var(--panel3); border: 1px solid var(--line2);
-  border-radius: var(--r-sm); overflow: hidden;
-  box-shadow: 0 12px 36px rgba(0,0,0,.55); display: none;
-  max-height: 220px; overflow-y: auto;
+.kun-f {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  position: relative;
 }
-.city-results.show { display: block; }
-.city-item {
-  padding: 9px 12px; cursor: pointer; font-size: 13px;
-  border-bottom: 1px solid var(--line);
+.kun-f > span {
+  font-size: 11px;
+  color: var(--mut);
+  font-weight: 650;
+  letter-spacing: .02em;
 }
-.city-item:last-child { border-bottom: 0; }
-.city-item:hover { background: var(--panel2); }
-.city-item small { display: block; font-size: 10px; color: var(--dim); }
+.kun-f input,
+.kun-f select {
+  width: 100%;
+  background: var(--panel-2);
+  border: 1px solid var(--line-2);
+  color: var(--fg);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font: inherit;
+  font-size: 16px; /* prevents iOS zoom */
+  min-height: 44px;
+  -webkit-appearance: none;
+  appearance: none;
+  outline: none;
+}
+.kun-f input:focus,
+.kun-f select:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 3px rgba(246,211,101,.12);
+}
+.kun-f input[hidden],
+.kun-f div[hidden] {
+  display: none;
+}
+.kun-f input[readonly] {
+  opacity: .65;
+  cursor: default;
+}
+.kun-seg {
+  display: flex;
+  gap: 6px;
+}
+.kun-seg button {
+  flex: 1 1 0;
+  padding: 10px 6px;
+  border-radius: 10px;
+  border: 1px solid var(--line-2);
+  background: var(--panel-2);
+  color: var(--mut);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  min-height: 44px;
+}
+.kun-seg button.on {
+  background: rgba(246,211,101,.12);
+  border-color: rgba(246,211,101,.5);
+  color: var(--fg);
+}
+.kun-adv {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.kun-adv summary {
+  cursor: pointer;
+  color: var(--mut);
+  font-size: 13px;
+  font-weight: 650;
+  margin-bottom: 10px;
+}
+.kun-err {
+  min-height: 18px;
+  color: #ff8a8a;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.kun-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--mut);
+  font-size: 13px;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+}
+.kun-check input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--gold);
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+.kun-loc-note {
+  color: var(--mut-2);
+  font-size: 12px;
+  line-height: 1.5;
+  margin-top: -4px;
+}
+.kun-retry {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--gold);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.kun-retry:hover { color: var(--fg); }
+
+/* ── Submit button ── */
 .btn-primary {
   display: flex; align-items: center; justify-content: center; gap: 7px;
-  width: 100%; min-height: 46px; border-radius: var(--r); cursor: pointer;
+  width: 100%; min-height: 50px; border-radius: var(--r); cursor: pointer;
   background: linear-gradient(135deg, var(--gold), var(--gold2));
-  color: #17100a; font: inherit; font-size: 14px; font-weight: 700;
+  color: #17100a; font: inherit; font-size: 15px; font-weight: 700;
   border: none; letter-spacing: .02em;
   box-shadow: 0 8px 24px rgba(232,185,35,.25);
 }
@@ -268,8 +371,9 @@ body {
 }
 
 /* ── Responsive ── */
-@media (max-width: 480px) {
-  .grid2 { grid-template-columns: 1fr; }
+@media (max-width: 540px) {
+  .kun-grid2 { grid-template-columns: 1fr; }
+  .kun-grid3 { grid-template-columns: 1fr 1fr; }
   .info-row { grid-template-columns: 1fr 1fr; }
   .yoga-grid { grid-template-columns: 1fr; }
   .avk-grid { grid-template-columns: repeat(3,1fr); }
@@ -277,6 +381,7 @@ body {
 }
 @media (max-width: 360px) {
   .avk-grid { grid-template-columns: 1fr 1fr; }
+  .kun-grid3 { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -309,87 +414,104 @@ body {
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
           जन्म विवरण
         </div>
-        <div class="grid2" style="margin-bottom:10px">
-          <div class="field">
-            <label>नाम *</label>
-            <input id="f_name" type="text" placeholder="जातकको नाम" autocomplete="off">
-          </div>
-          <div class="field">
-            <label>लिङ्ग</label>
-            <div class="radio-row">
-              <label class="radio-btn on" id="rb_male"><input type="radio" name="gender" value="male" checked> पुरुष</label>
-              <label class="radio-btn" id="rb_female"><input type="radio" name="gender" value="female"> महिला</label>
+        <div class="kun-body">
+          <!-- Name + Gender -->
+          <div class="kun-grid2">
+            <label class="kun-f"><span>नाम *</span><input id="kf_name" type="text" placeholder="जातकको नाम" autocomplete="off"></label>
+            <div class="kun-f"><span>लिङ्ग</span>
+              <div class="kun-seg" id="kf_gender">
+                <button type="button" data-g="male" class="on">पुरुष</button>
+                <button type="button" data-g="female">महिला</button>
+                <button type="button" data-g="other">अन्य</button>
+              </div>
             </div>
           </div>
-        </div>
-        <div class="grid2" style="margin-bottom:10px">
-          <div class="field">
-            <label>मिति प्रणाली</label>
-            <div class="radio-row">
-              <label class="radio-btn on" id="rb_ad"><input type="radio" name="calmode" value="ad" checked> AD</label>
-              <label class="radio-btn" id="rb_bs"><input type="radio" name="calmode" value="bs"> BS</label>
+
+          <!-- Birth Date AD/BS -->
+          <div class="kun-f"><span>जन्म मिति *</span>
+            <div class="kun-seg" style="margin-bottom:6px">
+              <button type="button" id="kf_mode_ad" class="on">ईस्वी (AD)</button>
+              <button type="button" id="kf_mode_bs">विक्रम सम्वत् (BS)</button>
+            </div>
+            <input id="kf_ad" type="date">
+            <div id="kf_bs" hidden class="kun-grid3">
+              <select id="kf_by" aria-label="BS वर्ष"></select>
+              <select id="kf_bm" aria-label="BS महिना"></select>
+              <select id="kf_bd" aria-label="BS दिन"></select>
             </div>
           </div>
-          <div class="field" id="f_date_wrap">
-            <label id="f_date_label">जन्म मिति (AD)</label>
-            <input id="f_date" type="date" value="">
+
+          <!-- Time + Country -->
+          <div class="kun-grid2">
+            <label class="kun-f"><span>जन्म समय *</span><input id="kf_time" type="time" step="1"></label>
+            <label class="kun-f"><span>देश *</span><select id="kf_country" aria-label="देश"></select></label>
           </div>
-        </div>
-        <div class="grid2" style="margin-bottom:10px">
-          <div class="field">
-            <label>जन्म समय</label>
-            <input id="f_time" type="time" value="06:00">
+
+          <!-- Region + District -->
+          <div class="kun-grid2">
+            <label class="kun-f"><span>प्रदेश/राज्य</span><select id="kf_region" aria-label="प्रदेश/राज्य"></select></label>
+            <label class="kun-f"><span>जिल्ला</span><select id="kf_district" aria-label="जिल्ला"></select></label>
           </div>
-          <div class="field">
-            <label id="bs_year_lbl" style="display:none">BS वर्ष</label>
-            <input id="f_bs_year" type="number" placeholder="२०५५" style="display:none" min="1900" max="2200">
+
+          <!-- City -->
+          <label class="kun-f"><span>सहर/स्थान *</span><select id="kf_city" aria-label="सहर/स्थान"></select></label>
+
+          <!-- Lat/Lon/TZ -->
+          <div class="kun-grid3">
+            <label class="kun-f"><span>अक्षांश *</span><input id="kf_lat" type="number" step="0.0001" min="-90" max="90" placeholder="27.7172" readonly></label>
+            <label class="kun-f"><span>देशान्तर *</span><input id="kf_lon" type="number" step="0.0001" min="-180" max="180" placeholder="85.324" readonly></label>
+            <label class="kun-f"><span>समय क्षेत्र (UTC±) *</span><input id="kf_tz" type="number" step="0.25" min="-14" max="14" placeholder="5.75" readonly></label>
           </div>
-        </div>
-        <div class="grid2" style="margin-bottom:10px">
-          <div class="field">
-            <label id="bs_month_lbl" style="display:none">BS महिना</label>
-            <select id="f_bs_month" style="display:none">
-              <option value="1">बैशाख</option><option value="2">जेठ</option>
-              <option value="3">असार</option><option value="4">श्रावण</option>
-              <option value="5">भाद्र</option><option value="6">आश्विन</option>
-              <option value="7">कार्तिक</option><option value="8">मङ्सिर</option>
-              <option value="9">पुस</option><option value="10">माघ</option>
-              <option value="11">फाल्गुन</option><option value="12">चैत्र</option>
-            </select>
-            <label id="bs_day_lbl" style="display:none">BS गते</label>
-            <input id="f_bs_day" type="number" placeholder="१५" style="display:none" min="1" max="32">
-          </div>
-        </div>
-        <div class="field city-wrap" style="margin-bottom:10px">
-          <label>जन्म स्थान</label>
-          <input id="f_city" type="text" placeholder="शहर खोज्नुहोस्…" autocomplete="off">
-          <div id="city-results" class="city-results"></div>
-        </div>
-        <div class="grid2" style="margin-bottom:10px">
-          <div class="field">
-            <label>अक्षांश (Lat)</label>
-            <input id="f_lat" type="number" step="0.0001" placeholder="27.7172">
-          </div>
-          <div class="field">
-            <label>देशान्तर (Lon)</label>
-            <input id="f_lon" type="number" step="0.0001" placeholder="85.3240">
-          </div>
-        </div>
-        <div class="field" style="margin-bottom:16px">
-          <label>Ayanamsha</label>
-          <select id="f_ayan">
-            <option value="LAHIRI" selected>Lahiri (default)</option>
-            <option value="RAMAN">Raman</option>
-            <option value="KP">KP</option>
-            <option value="YUKTESHWAR">Yukteshwar</option>
-          </select>
-        </div>
-        <button class="btn-primary" id="btn-calc" onclick="calculate()">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
-          कुण्डली बनाउनुहोस्
-        </button>
-      </div>
-    </div>
+
+          <!-- Custom location checkbox -->
+          <label class="kun-check"><input type="checkbox" id="kf_custom"> सूचीमा नभएको स्थान — अक्षांश/देशान्तर आफैं भर्ने</label>
+          <label class="kun-f" id="kf_custom_place_wrap" hidden><span>स्थानको नाम *</span><input id="kf_custom_place" type="text" placeholder="जस्तै: Tokyo, Japan" autocomplete="off"></label>
+
+          <div id="kf_loc_note" class="kun-loc-note">देश, प्रदेश र जिल्ला छान्दा अक्षांश, देशान्तर र समय क्षेत्र स्वतः भरिन्छ।</div>
+
+          <!-- Advanced options -->
+          <details class="kun-adv">
+            <summary>उन्नत विकल्प</summary>
+            <div class="kun-grid3">
+              <label class="kun-f"><span>अयनांश</span>
+                <select id="kf_ayan">
+                  <option value="LAHIRI" selected>Lahiri</option>
+                  <option value="RAMAN">Raman</option>
+                  <option value="KRISHNAMURTI">Krishnamurti</option>
+                  <option value="FAGAN_BRADLEY">Fagan-Bradley</option>
+                  <option value="YUKTESHWAR">Yukteshwar</option>
+                  <option value="JN_BHASIN">J.N. Bhasin</option>
+                  <option value="SURYASIDDHANTA">Surya Siddhanta</option>
+                  <option value="ARYABHATA">Aryabhata</option>
+                  <option value="DJWHAL_KHUL">Djwhal Khul</option>
+                  <option value="TROPICAL">Tropical</option>
+                </select>
+              </label>
+              <label class="kun-f"><span>राहु/केतु</span>
+                <select id="kf_node">
+                  <option value="MEAN" selected>Mean Node</option>
+                  <option value="TRUE">True Node</option>
+                </select>
+              </label>
+              <label class="kun-f"><span>भाव पद्धति</span>
+                <select id="kf_house">
+                  <option value="WHOLE_SIGN" selected>Whole Sign</option>
+                  <option value="SHRIPATI">Shripati</option>
+                  <option value="PLACIDUS">Placidus</option>
+                </select>
+              </label>
+            </div>
+          </details>
+
+          <div class="kun-err" id="kf_err"></div>
+
+          <button class="btn-primary" id="btn-calc">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+            कुण्डली बनाउनुहोस्
+          </button>
+        </div><!-- .kun-body -->
+      </div><!-- .card -->
+    </div><!-- #form-section -->
 
     <!-- RESULTS -->
     <div id="results">
@@ -417,128 +539,545 @@ const SIGN_NE = ['','मेष','वृष','मिथुन','कर्कट',
 const HOUSE_NE = ['','तनु','धन','सहज','सुख','सन्तान','रोग','कलत्र','आयु','भाग्य','कर्म','लाभ','व्यय'];
 const DASHA_COLORS = {Sun:'#f97316',Moon:'#94a3b8',Mars:'#ef4444',Mercury:'#22c55e',Jupiter:'#eab308',Venus:'#ec4899',Saturn:'#6366f1',Rahu:'#78716c',Ketu:'#a78bfa'};
 
-let calMode = 'ad', genderVal = 'male', kunData = null;
-
-// Radio button helpers
-document.querySelectorAll('input[name="gender"]').forEach(r => {
-  r.onchange = () => {
-    genderVal = r.value;
-    document.querySelectorAll('#rb_male,#rb_female').forEach(b => b.classList.remove('on'));
-    r.closest('.radio-btn').classList.add('on');
-  };
-});
-document.querySelectorAll('input[name="calmode"]').forEach(r => {
-  r.onchange = () => {
-    calMode = r.value;
-    document.querySelectorAll('#rb_ad,#rb_bs').forEach(b => b.classList.remove('on'));
-    r.closest('.radio-btn').classList.add('on');
-    const isBS = calMode === 'bs';
-    $('f_date').style.display = isBS ? 'none' : '';
-    $('f_date_label').textContent = isBS ? '' : 'जन्म मिति (AD)';
-    ['f_bs_year','f_bs_month','f_bs_day'].forEach(id => $(id).style.display = isBS ? '' : 'none');
-    ['bs_year_lbl','bs_month_lbl','bs_day_lbl'].forEach(id => $(id).style.display = isBS ? '' : 'none');
-  };
-});
-
-// City autocomplete
-let cityTimer = null;
-$('f_city').oninput = function() {
-  clearTimeout(cityTimer);
-  const q = this.value.trim();
-  if (q.length < 2) { $('city-results').classList.remove('show'); return; }
-  cityTimer = setTimeout(async () => {
-    try {
-      const res = await fetch('/api/kundali/cities?q=' + encodeURIComponent(q) + '&limit=8');
-      const data = await res.json();
-      const cities = Array.isArray(data) ? data : (data.cities || []);
-      if (!cities.length) { $('city-results').classList.remove('show'); return; }
-      $('city-results').innerHTML = cities.map(c =>
-        `<div class="city-item" data-lat="${c.lat||c.latitude||''}" data-lon="${c.lon||c.longitude||''}" data-name="${esc(c.name||c.city||'')}">
-          ${esc(c.name||c.city||'')}
-          <small>${esc(c.country||'')}${c.state?', '+c.state:''}</small>
-        </div>`
-      ).join('');
-      $('city-results').classList.add('show');
-      $('city-results').querySelectorAll('.city-item').forEach(el => {
-        el.onclick = () => {
-          $('f_city').value = el.dataset.name;
-          $('f_lat').value = el.dataset.lat;
-          $('f_lon').value = el.dataset.lon;
-          $('city-results').classList.remove('show');
-        };
-      });
-    } catch(e) {}
-  }, 300);
+// ── BS calendar data ──
+const BS_MIN = 1975, BS_MAX = 2100, BS_DAY = 86400000;
+const BS_MONTHS = ['वैशाख', 'जेठ', 'असार', 'श्रावण', 'भदौ', 'आश्विन', 'कार्तिक', 'मंसिर', 'पुष', 'माघ', 'फाल्गुन', 'चैत'];
+const BS_DAYS = {
+  1975: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  1976: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  1977: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  1978: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  1979: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  1980: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  1981: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  1982: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  1983: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  1984: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  1985: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  1986: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  1987: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  1988: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  1989: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  1990: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  1991: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  1992: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  1993: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  1994: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  1995: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  1996: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  1997: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  1998: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  1999: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2000: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2001: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2002: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2003: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2004: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2005: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2006: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2007: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2008: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+  2009: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2010: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2011: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2012: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2013: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2014: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2015: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2016: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2017: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2018: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2019: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2020: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2021: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2022: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  2023: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2024: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2025: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2026: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2027: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2028: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2029: [31, 31, 32, 31, 32, 30, 30, 29, 30, 29, 30, 30],
+  2030: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2031: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2032: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2033: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2034: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2035: [30, 32, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+  2036: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2037: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2038: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2039: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2040: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2041: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2042: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2043: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2044: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2045: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2046: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2047: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2048: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2049: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  2050: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2051: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2052: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2053: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  2054: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2055: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2056: [31, 31, 32, 31, 32, 30, 30, 29, 30, 29, 30, 30],
+  2057: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2058: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2059: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2060: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2061: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2062: [31, 31, 31, 32, 31, 31, 29, 30, 29, 30, 29, 31],
+  2063: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2064: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2065: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2066: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 29, 31],
+  2067: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2068: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2069: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2070: [31, 31, 31, 32, 31, 31, 29, 30, 30, 29, 30, 30],
+  2071: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2072: [31, 32, 31, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2073: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+  2074: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2075: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2076: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  2077: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2078: [31, 31, 31, 32, 31, 31, 30, 29, 30, 29, 30, 30],
+  2079: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2080: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+  2081: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+  2082: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+  2084: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
+  2085: [31, 32, 31, 32, 30, 31, 30, 30, 29, 30, 30, 30],
+  2086: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+  2087: [31, 31, 32, 31, 31, 31, 30, 29, 30, 30, 30, 30],
+  2088: [30, 31, 32, 32, 30, 31, 30, 30, 29, 30, 30, 30],
+  2089: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+  2090: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+  2091: [31, 31, 32, 31, 31, 31, 30, 30, 29, 30, 30, 30],
+  2092: [30, 31, 32, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+  2093: [30, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+  2094: [31, 31, 32, 31, 31, 30, 30, 30, 29, 30, 30, 30],
+  2095: [31, 31, 32, 31, 31, 31, 30, 29, 30, 30, 30, 30],
+  2096: [30, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30],
+  2097: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+  2098: [31, 31, 32, 31, 31, 31, 29, 30, 29, 30, 29, 31],
+  2099: [31, 31, 32, 31, 31, 31, 30, 29, 29, 30, 30, 30],
+  2100: [31, 32, 31, 32, 30, 31, 30, 29, 30, 29, 30, 30]
 };
-document.addEventListener('click', e => {
-  if (!e.target.closest('.city-wrap')) $('city-results').classList.remove('show');
+const BS_ANCHOR = Date.UTC(1918, 3, 13);
+const NE_D = '०१२३४५६७८९';
+const neNum = n => String(n).replace(/\d/g, d => NE_D[+d]);
+const bsYearDays = y => BS_DAYS[y] ? BS_DAYS[y].reduce((a, b) => a + b, 0) : 0;
+const bsMonthDays = (y, m) => (BS_DAYS[y] && BS_DAYS[y][m - 1]) || 30;
+function bsDayIndex(y, m, d) {
+  let n = 0;
+  for (let yy = BS_MIN; yy < y; yy++) n += bsYearDays(yy);
+  for (let mm = 1; mm < m; mm++) n += bsMonthDays(y, mm);
+  return n + d - 1;
+}
+function bsToAd(y, m, d) { return new Date(BS_ANCHOR + bsDayIndex(y, m, d) * BS_DAY); }
+function adToBs(date) {
+  let n = Math.round((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - BS_ANCHOR) / BS_DAY);
+  if (n < 0) return null;
+  let y = BS_MIN;
+  while (y <= BS_MAX && n >= bsYearDays(y)) { n -= bsYearDays(y); y++; }
+  if (y > BS_MAX) return null;
+  let m = 1;
+  while (m < 12 && n >= bsMonthDays(y, m)) { n -= bsMonthDays(y, m); m++; }
+  return { y, m, d: n + 1 };
+}
+function nepalTodayBs() {
+  const t = new Date(Date.now() + 5.75 * 3600000);
+  return adToBs(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate())));
+}
+
+// ── Places / Fallback data ──
+const KUN_FALLBACK_COUNTRIES = ('Nepal|Argentina|Australia|Austria|Bahrain|Bangladesh|Belgium|Bhutan|Brazil|Canada|Chile|China|Colombia|Czech Republic|Denmark|Egypt|Ethiopia|Finland|France|Germany|Greece|Hungary|India|Indonesia|Iran|Iraq|Ireland|Israel|Italy|Japan|Jordan|Kenya|Kuwait|Lebanon|Malaysia|Mexico|Morocco|Myanmar|Netherlands|New Zealand|Nigeria|Norway|Oman|Pakistan|Peru|Philippines|Poland|Portugal|Qatar|Russia|Saudi Arabia|Singapore|South Africa|South Korea|Spain|Sri Lanka|Sweden|Switzerland|Taiwan|Thailand|Turkey|UAE|UK|USA|Vietnam')
+  .split('|').map(name => ({ name, label: name === 'Nepal' ? 'Nepal / नेपाल' : name }));
+
+const KUN_PLACES_CACHE_KEY = 'kunPlacesV1';
+function kunReadPlacesCache() {
+  try {
+    const raw = localStorage.getItem(KUN_PLACES_CACHE_KEY);
+    if (!raw) return null;
+    const data = JSON.parse(raw);
+    if (data && Array.isArray(data.cities) && Array.isArray(data.countries) && data.countries.length) return data;
+  } catch (e) {}
+  return null;
+}
+function kunCachePlaces(data) {
+  try { localStorage.setItem(KUN_PLACES_CACHE_KEY, JSON.stringify(data)); } catch (e) {}
+}
+
+let kunPlaces = null, kunPlacesReq = null, kunPlacesLoaded = false, kunCityChoices = [], kunPlaceSel = null;
+let kunCalMode = 'ad', kunGender = 'male', kunData = null;
+
+async function kunLoadPlaces() {
+  if (kunPlaces) return kunPlaces;
+  if (kunPlacesReq) return kunPlacesReq;
+  kunPlacesReq = (async () => {
+    const cached = kunReadPlacesCache();
+    if (cached) { kunPlaces = cached; return cached; }
+    try {
+      const r = await fetch('places.json', { cache: 'no-cache' });
+      if (r.ok) {
+        const data = await r.json();
+        if (data && Array.isArray(data.cities) && Array.isArray(data.countries) && data.countries.length) {
+          kunPlaces = data;
+          kunCachePlaces(data);
+          return data;
+        }
+      }
+    } catch (e) {}
+    const r = await fetch('/api/kundali/places', { cache: 'no-store' });
+    const txt = await r.text();
+    let data = null;
+    try { data = JSON.parse(txt); } catch (e) {}
+    if (!r.ok || !data) throw new Error((data && (data.error || data.detail)) || ('जन्म स्थान सूची लोड भएन (' + r.status + ')'));
+    if (!Array.isArray(data.cities) || !Array.isArray(data.countries)) throw new Error('जन्म स्थान सूची अमान्य छ।');
+    kunPlaces = data;
+    kunCachePlaces(data);
+    return data;
+  })();
+  try { return await kunPlacesReq; } finally { kunPlacesReq = null; }
+}
+
+function kunFillSelect(sel, prompt, items, disabled) {
+  sel.innerHTML = '';
+  sel.add(new Option(prompt, ''));
+  (items || []).forEach(it => sel.add(new Option(it.label || it.name, it.name)));
+  sel.disabled = !!disabled;
+  sel.value = '';
+}
+function kunCountryList() {
+  const list = (kunPlaces && kunPlaces.countries) || [];
+  return list.length ? list : KUN_FALLBACK_COUNTRIES;
+}
+function kunRegionList(country) { return (kunPlaces && kunPlaces.regions && kunPlaces.regions[country]) || []; }
+function kunDistrictList(country, region) {
+  const byCountry = (kunPlaces && kunPlaces.districts && kunPlaces.districts[country]) || {};
+  return (region && byCountry[region]) || [];
+}
+function kunDistrictCenter(district) {
+  return (kunPlaces && kunPlaces.district_centers && kunPlaces.district_centers[district]) || null;
+}
+function kunFilteredCities(country, region, district) {
+  if (!kunPlaces || !country) return [];
+  return (kunPlaces.cities || []).filter(c =>
+    c.country === country &&
+    (!region || c.region === region) &&
+    (country !== 'Nepal' || c.district === district)
+  );
+}
+function kunClearCoords() {
+  kunPlaceSel = null;
+  ['kf_lat', 'kf_lon', 'kf_tz'].forEach(id => { $(id).value = ''; });
+}
+function kunTrimNum(v) {
+  const n = Number(v);
+  return isFinite(n) ? String(n) : '';
+}
+function kunApplyLocation(place, cityName) {
+  if (!place) return;
+  kunPlaceSel = {
+    latitude: Number(place.latitude),
+    longitude: Number(place.longitude),
+    timezone: Number(place.timezone),
+    timezone_id: place.timezone_id || '',
+    country: $('kf_country').value || place.country || '',
+    region: $('kf_region').value || place.region || '',
+    district: $('kf_district').value || place.district || '',
+    city: cityName || place.name || ''
+  };
+  $('kf_lat').value = kunTrimNum(kunPlaceSel.latitude);
+  $('kf_lon').value = kunTrimNum(kunPlaceSel.longitude);
+  $('kf_tz').value = kunTrimNum(kunPlaceSel.timezone);
+}
+function kunFillCities(country, region, district) {
+  const sel = $('kf_city');
+  kunCityChoices = [];
+  sel.innerHTML = '';
+  sel.dataset.ready = '0';
+  if ($('kf_custom').checked) {
+    sel.add(new Option('Custom location — अक्षांश/देशान्तर आफैं भरिएको', ''));
+    sel.disabled = true;
+    return;
+  }
+  const regionsAvailable = kunRegionList(country).length > 0;
+  let prompt = '';
+  if (!country) prompt = 'पहिले देश छान्नुहोस्';
+  else if (regionsAvailable && !region) prompt = 'पहिले प्रदेश/राज्य छान्नुहोस्';
+  else if (country === 'Nepal' && !district) prompt = 'पहिले जिल्ला छान्नुहोस्';
+  if (prompt) {
+    sel.add(new Option(prompt, ''));
+    sel.disabled = true;
+    return;
+  }
+  const center = country === 'Nepal' ? kunDistrictCenter(district) : null;
+  const cities = kunFilteredCities(country, region, district);
+  if (center) sel.add(new Option('जिल्ला केन्द्र — ' + (center.label || center.name), 'center'));
+  cities.forEach((c, i) => { kunCityChoices[i] = c; sel.add(new Option(c.name, String(i))); });
+  if (!center && !cities.length) {
+    sel.add(new Option('यहाँ सूचीबद्ध स्थान छैन — Custom location प्रयोग गर्नुहोस्', ''));
+    sel.disabled = true;
+    return;
+  }
+  sel.dataset.ready = '1';
+  sel.disabled = false;
+  sel.value = center ? 'center' : '0';
+}
+function kunApplyCityChoice() {
+  if ($('kf_custom').checked) return;
+  const value = $('kf_city').value;
+  if (value === 'center') {
+    const center = kunDistrictCenter($('kf_district').value);
+    if (center) { kunApplyLocation(center, center.name); return; }
+  } else if (value !== '') {
+    const city = kunCityChoices[+value];
+    if (city) { kunApplyLocation(city, city.name); return; }
+  }
+  kunClearCoords();
+}
+function kunSetCustom(checked) {
+  ['kf_lat', 'kf_lon', 'kf_tz'].forEach(id => { $(id).readOnly = !checked; });
+  const placeWrap = $('kf_custom_place_wrap');
+  if (placeWrap) placeWrap.hidden = !checked;
+  if (checked) {
+    const previous = (kunPlaceSel && kunPlaceSel.city) || $('kf_district').value || $('kf_region').value || $('kf_country').value || '';
+    kunPlaceSel = null;
+    const sel = $('kf_city');
+    sel.innerHTML = '';
+    sel.dataset.ready = '0';
+    sel.add(new Option('Custom location — अक्षांश/देशान्तर आफैं भरिएको', ''));
+    sel.disabled = true;
+    if (!$('kf_custom_place').value.trim()) $('kf_custom_place').value = previous;
+    $('kf_loc_note').textContent = 'Custom location: देश/प्रदेश/जिल्ला ठ्याक्कै छान्नुहोस् र अक्षांश, देशान्तर, समय क्षेत्र आफैं भर्नुहोस्।';
+  } else {
+    kunFillCities($('kf_country').value, $('kf_region').value, $('kf_district').value);
+    $('kf_loc_note').textContent = 'देश, प्रदेश र जिल्ला छान्दा अक्षांश, देशान्तर र समय क्षेत्र स्वतः भरिन्छ।';
+    kunApplyCityChoice();
+  }
+}
+function kunSyncCityCoords() {
+  if ($('kf_custom').checked) return;
+  if ($('kf_city').dataset.ready === '1' && $('kf_city').value !== '') kunApplyCityChoice();
+  else kunClearCoords();
+}
+function kunOnCountryChanged() {
+  const country = $('kf_country').value;
+  const regions = kunRegionList(country);
+  kunFillSelect($('kf_region'), regions.length ? 'प्रदेश/राज्य छान्नुहोस्' : 'प्रदेश/राज्य उपलब्ध छैन', regions, !regions.length);
+  kunFillSelect($('kf_district'), country === 'Nepal' ? 'पहिले प्रदेश छान्नुहोस्' : 'जिल्ला उपलब्ध छैन', [], true);
+  kunFillCities(country, '', '');
+  kunSyncCityCoords();
+}
+function kunOnRegionChanged() {
+  const country = $('kf_country').value, region = $('kf_region').value;
+  const districts = kunDistrictList(country, region);
+  kunFillSelect($('kf_district'), country === 'Nepal' ? (districts.length ? 'जिल्ला छान्नुहोस्' : 'जिल्ला उपलब्ध छैन') : 'जिल्ला उपलब्ध छैन', districts, !districts.length);
+  kunFillCities(country, region, '');
+  kunSyncCityCoords();
+}
+function kunOnDistrictChanged() {
+  const country = $('kf_country').value, region = $('kf_region').value, district = $('kf_district').value;
+  kunFillCities(country, region, district);
+  kunSyncCityCoords();
+}
+function kunFillCountries(selected) {
+  kunFillSelect($('kf_country'), 'देश छान्नुहोस्', kunCountryList(), false);
+  if (selected) $('kf_country').value = selected;
+}
+function kunShowPlacesError() {
+  $('kf_custom').checked = true;
+  kunSetCustom(true);
+  const note = $('kf_loc_note');
+  if (!note) return;
+  note.innerHTML = '';
+  note.append('जन्म स्थान सूची लोड हुन सकेन — Custom location प्रयोग गर्नुहोस् वा ');
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'kun-retry';
+  retry.textContent = 'पुनः प्रयास';
+  retry.onclick = () => kunRetryPlaces();
+  note.append(retry, '।');
+}
+async function kunRetryPlaces() {
+  kunPlaces = null; kunPlacesReq = null; kunPlacesLoaded = false;
+  const btn = $('btn-calc'), old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'जन्म स्थान सूची लोड हुँदै…';
+  try {
+    await kunLoadPlaces();
+    kunInitPlaceDefaults();
+    kunPlacesLoaded = true;
+    $('kf_loc_note').textContent = 'देश, प्रदेश र जिल्ला छान्दा अक्षांश, देशान्तर र समय क्षेत्र स्वतः भरिन्छ।';
+    $('kf_custom').checked = false;
+    kunSetCustom(false);
+  } catch (e) {
+    kunShowPlacesError();
+  } finally {
+    btn.disabled = false; btn.textContent = old;
+  }
+}
+function kunFillBs() {
+  const by = $('kf_by'), bm = $('kf_bm'), bd = $('kf_bd');
+  for (let y = BS_MIN; y <= BS_MAX; y++) by.add(new Option(neNum(y), y));
+  BS_MONTHS.forEach((n, i) => bm.add(new Option(n, i + 1)));
+  for (let d = 1; d <= 32; d++) bd.add(new Option(neNum(d), d));
+  const now = adToBs(new Date());
+  by.value = now.y; bm.value = now.m; bd.value = now.d;
+}
+function kunInitPlaceDefaults() {
+  kunFillCountries('Nepal');
+  let country = $('kf_country').value || 'Nepal';
+  $('kf_country').value = country;
+  const regions = kunRegionList(country);
+  kunFillSelect($('kf_region'), 'प्रदेश/राज्य छान्नुहोस्', regions, !regions.length);
+  $('kf_region').value = regions.some(r => r.name === 'Bagmati') ? 'Bagmati' : (regions[0] ? regions[0].name : '');
+  const region = $('kf_region').value;
+  const districts = kunDistrictList(country, region);
+  kunFillSelect($('kf_district'), 'जिल्ला छान्नुहोस्', districts, !districts.length);
+  $('kf_district').value = districts.some(d => d.name === 'Kathmandu') ? 'Kathmandu' : (districts[0] ? districts[0].name : '');
+  kunFillCities(country, region, $('kf_district').value);
+  $('kf_custom').checked = false;
+  kunSetCustom(false);
+}
+function kunSetMode(mode) {
+  kunCalMode = mode;
+  $('kf_mode_ad').classList.toggle('on', mode === 'ad');
+  $('kf_mode_bs').classList.toggle('on', mode === 'bs');
+  $('kf_ad').hidden = mode === 'bs';
+  $('kf_bs').hidden = mode !== 'bs';
+  if (mode === 'bs' && !$('kf_by').options.length) kunFillBs();
+}
+
+// ── Wire up events ──
+$('kf_mode_ad').onclick = () => kunSetMode('ad');
+$('kf_mode_bs').onclick = () => kunSetMode('bs');
+$('kf_gender').querySelectorAll('button').forEach(b => b.onclick = () => {
+  kunGender = b.dataset.g;
+  $('kf_gender').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
 });
+$('kf_country').addEventListener('change', kunOnCountryChanged);
+$('kf_region').addEventListener('change', kunOnRegionChanged);
+$('kf_district').addEventListener('change', kunOnDistrictChanged);
+$('kf_city').addEventListener('change', kunApplyCityChoice);
+$('kf_custom').addEventListener('change', () => kunSetCustom($('kf_custom').checked));
 
-// Default date = today
-const today = new Date();
-$('f_date').value = today.toISOString().slice(0,10);
+// ── Submit ──
+$('btn-calc').onclick = async () => {
+  const err = $('kf_err'), btn = $('btn-calc');
+  err.textContent = '';
+  try {
+    const name = $('kf_name').value.trim();
+    if (!name) throw new Error('नाम भर्नुहोस्।');
+    let date;
+    if (kunCalMode === 'bs') {
+      const y = +$('kf_by').value, mo = +$('kf_bm').value, d = +$('kf_bd').value;
+      if (!(y >= BS_MIN && y <= BS_MAX) || !(mo >= 1 && mo <= 12) || d < 1 || d > bsMonthDays(y, mo))
+        throw new Error('विक्रम सम्वत् मिति अमान्य छ।');
+      date = bsToAd(y, mo, d).toISOString().slice(0, 10);
+    } else {
+      date = $('kf_ad').value;
+      if (!date) throw new Error('जन्म मिति भर्नुहोस्।');
+    }
+    const time = $('kf_time').value;
+    if (!time) throw new Error('जन्म समय भर्नुहोस्।');
+    const custom = $('kf_custom').checked;
+    const country = $('kf_country').value;
+    const region = $('kf_region').value;
+    const district = $('kf_district').value;
+    if (!country) throw new Error('देश छान्नुहोस्।');
+    if (!custom) {
+      if (!$('kf_region').disabled && !region) throw new Error('प्रदेश/राज्य छान्नुहोस्।');
+      if (country === 'Nepal' && !district) throw new Error('जिल्ला छान्नुहोस्।');
+      if (!kunPlaceSel) throw new Error('जन्म स्थान (सहर वा जिल्ला केन्द्र) छान्नुहोस्।');
+    }
+    const latRaw = $('kf_lat').value.trim(), lonRaw = $('kf_lon').value.trim(), tzRaw = $('kf_tz').value.trim();
+    if (!latRaw) throw new Error('अक्षांश भर्नुहोस्।');
+    if (!lonRaw) throw new Error('देशान्तर भर्नुहोस्।');
+    if (!tzRaw) throw new Error('समय क्षेत्र भर्नुहोस्।');
+    const lat = +latRaw, lon = +lonRaw, tz = +tzRaw;
+    if (!isFinite(lat) || lat < -90 || lat > 90) throw new Error('अक्षांश -९० देखि ९० बीच हुनुपर्छ।');
+    if (!isFinite(lon) || lon < -180 || lon > 180) throw new Error('देशान्तर -१८० देखि १८० बीच हुनुपर्छ।');
+    if (!isFinite(tz) || tz < -14 || tz > 14) throw new Error('समय क्षेत्र -१४ देखि १४ बीच हुनुपर्छ।');
+    let cityName;
+    if (custom) {
+      cityName = $('kf_custom_place').value.trim();
+      if (!cityName) throw new Error('स्थानको नाम भर्नुहोस्।');
+    } else {
+      cityName = (kunPlaceSel && kunPlaceSel.city) || district || region || country;
+    }
+    const timezoneId = custom ? '' : ((kunPlaceSel && kunPlaceSel.timezone_id) || '');
+    const params = {
+      name: name, full_name: name, birth_place: cityName,
+      birth_date: date, birth_time: time.length === 5 ? time + ':00' : time,
+      latitude: lat, longitude: lon, timezone: tz,
+      city: custom ? '' : cityName, timezone_id: timezoneId,
+      country: country, region: region, province: region, district: district,
+      ayanamsha_type: $('kf_ayan').value, node_type: $('kf_node').value, house_system: $('kf_house').value,
+      gender: kunGender
+    };
 
+    $('loading').classList.add('show');
+    btn.disabled = true; const old = btn.textContent; btn.textContent = 'गणना भइरहेको छ…';
+    try {
+      const res = await fetch('/api/kundali/calculate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(params)
+      });
+      const data = await res.json();
+      if (!res.ok || data.error) throw new Error(data.error || data.detail || 'Server error');
+      kunData = data;
+      renderResults(data, name);
+    } finally {
+      $('loading').classList.remove('show');
+      btn.disabled = false; btn.textContent = old;
+    }
+  } catch (e) {
+    err.textContent = (e && e.message) || String(e);
+  }
+};
+
+// ── Init on page load ──
+(async () => {
+  // Set today's date
+  $('kf_ad').value = new Date().toISOString().slice(0, 10);
+  $('kf_time').value = '10:30';
+
+  // Load places
+  const btn = $('btn-calc'), old = btn.textContent;
+  btn.disabled = true; btn.textContent = 'जन्म स्थान सूची लोड हुँदै…';
+  try {
+    await kunLoadPlaces();
+    kunInitPlaceDefaults();
+    kunPlacesLoaded = true;
+  } catch (e) {
+    kunFillCountries('');
+    kunShowPlacesError();
+  } finally {
+    btn.disabled = false; btn.textContent = old;
+  }
+})();
+
+// ── Navigation ──
 function goBack() {
   if ($('results').classList.contains('show')) {
     $('results').classList.remove('show');
     $('form-section').style.display = '';
-    window.scrollTo(0,0);
+    window.scrollTo(0, 0);
   } else {
     window.history.back();
   }
 }
 
-async function calculate() {
-  const name = $('f_name').value.trim() || 'जातक';
-  const time = $('f_time').value || '06:00';
-  const lat = parseFloat($('f_lat').value);
-  const lon = parseFloat($('f_lon').value);
-  const ayan = $('f_ayan').value;
-
-  let birth_date = '';
-  if (calMode === 'bs') {
-    const yr = parseInt($('f_bs_year').value)||2055;
-    const mo = parseInt($('f_bs_month').value)||1;
-    const dy = parseInt($('f_bs_day').value)||1;
-    birth_date = `${yr}-${String(mo).padStart(2,'0')}-${String(dy).padStart(2,'0')}`;
-  } else {
-    birth_date = $('f_date').value;
-  }
-
-  if (!birth_date) { alert('जन्म मिति आवश्यक छ।'); return; }
-  if (isNaN(lat) || isNaN(lon)) { alert('जन्म स्थान छान्नुहोस् वा अक्षांश/देशान्तर भर्नुहोस्।'); return; }
-
-  const payload = {
-    name, gender: genderVal,
-    birth_date, birth_time: time + ':00',
-    latitude: lat, longitude: lon,
-    timezone_offset: 5.75,
-    ayanamsha_type: ayan,
-    birth_date_type: calMode.toUpperCase(),
-    include_yogini_tree: false,
-    include_comprehensive_book: false
-  };
-
-  $('loading').classList.add('show');
-  $('btn-calc').disabled = true;
-  try {
-    const res = await fetch('/api/kundali/calculate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    const data = await res.json();
-    if (!res.ok || data.error) throw new Error(data.error || data.detail || 'Server error');
-    kunData = data;
-    renderResults(data, name);
-  } catch(e) {
-    alert('त्रुटि: ' + e.message);
-  } finally {
-    $('loading').classList.remove('show');
-    $('btn-calc').disabled = false;
-  }
-}
-
+// ── Results rendering ──
 function renderResults(d, name) {
   $('form-section').style.display = 'none';
   $('results').classList.add('show');
@@ -649,7 +1188,7 @@ function renderPlanets(d) {
 
   planets.forEach(p => {
     const col = PLANET_COLORS[p.name] || '#9fb0d0';
-    const ne = PLANET_NE[p.name] || p.name;
+    const pne = PLANET_NE[p.name] || p.name;
     const sign = SIGN_NE[p.sign_number] || (p.sign_ne||p.sign||'—');
     const house = p.house || '—';
     const deg = p.sidereal_longitude != null ? fmtNum(p.sidereal_longitude % 30, 2) + '°' : '—';
@@ -661,7 +1200,7 @@ function renderPlanets(d) {
     if (p.is_retrograde) status += '<span class="badge badge-neu">वक्री</span> ';
     if (p.is_combust) status += '<span class="badge badge-bad">अस्त</span> ';
     html += `<tr>
-      <td><span class="planet-dot" style="background:${col};box-shadow:0 0 8px ${col}"></span>${esc(ne)}</td>
+      <td><span class="planet-dot" style="background:${col};box-shadow:0 0 8px ${col}"></span>${esc(pne)}</td>
       <td>${esc(sign)}</td><td>${esc(String(house))}</td>
       <td>${deg}</td><td>${esc(nak)}</td><td>${status||'—'}</td>
     </tr>`;
@@ -682,84 +1221,33 @@ function renderPlanets(d) {
 }
 
 function renderChart(d) {
-  // North Indian chart (diamond shape)
   const planets = d.planets || [];
   const lagna = d.lagna || {};
   const lagnaSign = lagna.sign_number || 1;
 
-  // Build houses with their sign numbers
-  const houseMap = {}; // house# -> [planet names]
+  const houseMap = {};
   planets.forEach(p => {
     const h = p.house;
     if (h) { if (!houseMap[h]) houseMap[h] = []; houseMap[h].push(p); }
   });
 
-  const size = 300;
-  const c = size / 2;
-
-  // North Indian chart positions (12 triangular houses)
-  // Each house is a triangle/quadrilateral
-  const houseSignOf = h => ((lagnaSign - 1 + h - 1) % 12) + 1;
-
-  // Vertices for North Indian chart triangles
-  const cells = {
-    1:  [[c,0],[size,0],[c,c]], // top center → Lagna (1st house)
-    2:  [[size,0],[size,c],[c,c]], // top right
-    3:  [[size,c],[size,size],[c,c]], // right
-    4:  [[size,size],[c,size],[c,c]], // bottom right
-    5:  [[c,size],[0,size],[c,c]], // bottom center
-    6:  [[0,size],[0,c],[c,c]], // bottom left
-    7:  [[0,c],[0,0],[c,c]], // left
-    8:  [[0,0],[c,0],[c,c]], // top left
-    9:  [[c,0],[size,0],[c,c]], // duplicate — reuse outer
-    10: [[0,0],[c,0],[0,c]],
-    11: [[0,c],[0,size],[c,c]],
-    12: [[c,0],[0,0],[c,c]]
-  };
-
-  // Correct North Indian layout
-  const niCells = {
-    1:  `M${c},0 L${size},0 L${c},${c} Z`,
-    2:  `M${size},0 L${size},${c} L${c},${c} Z`,
-    3:  `M${size},${c} L${size},${size} L${c},${c} Z`,
-    4:  `M${size},${size} L${c},${size} L${c},${c} Z`,
-    5:  `M${c},${size} L0,${size} L${c},${c} Z`,
-    6:  `M0,${size} L0,${c} L${c},${c} Z`,
-    7:  `M0,${c} L0,0 L${c},${c} Z`,
-    8:  `M0,0 L${c},0 L${c},${c} Z`,
-    9:  `M${c},0 L${size},0 L${size/2},${c/2} Z`,
-    10: `M${size},0 L${size},${size} L${c},${c} Z`,
-    11: `M${size},${size} L0,${size} L${c},${c} Z`,
-    12: `M0,${size} L0,0 L${c},${c} Z`,
-  };
-
-  // House label positions
-  const housePos = {
-    1:[c,c*0.5], 2:[c*1.65,c*0.35], 3:[c*1.78,c],
-    4:[c*1.65,c*1.65], 5:[c,c*1.78], 6:[c*0.35,c*1.65],
-    7:[c*0.22,c], 8:[c*0.35,c*0.35],
-    9:[c,c*0.5], 10:[c*1.78,c], 11:[c,c*1.78], 12:[c*0.22,c]
-  };
-
-  // Simpler: use a classic North Indian rectangular grid  
-  // 4x4 grid where corners & center are merged
   const svgSize = 320;
   const cell = svgSize / 4;
-  
-  // Define the 12 house rectangles in the 4x4 grid
+  const houseSignOf = h => ((lagnaSign - 1 + h - 1) % 12) + 1;
+
   const houseRects = {
-    1:  {x:cell,   y:0,      w:cell*2, h:cell},     // top center (2 cells wide)
-    2:  {x:cell*3, y:0,      w:cell,   h:cell},     // top right corner
-    3:  {x:cell*3, y:cell,   w:cell,   h:cell*2},   // right (2 cells tall)
-    4:  {x:cell*3, y:cell*3, w:cell,   h:cell},     // bottom right corner
-    5:  {x:cell,   y:cell*3, w:cell*2, h:cell},     // bottom center
-    6:  {x:0,      y:cell*3, w:cell,   h:cell},     // bottom left corner
-    7:  {x:0,      y:cell,   w:cell,   h:cell*2},   // left
-    8:  {x:0,      y:0,      w:cell,   h:cell},     // top left corner
-    9:  {x:cell,   y:cell,   w:cell,   h:cell},     // inner 2x2: top-left
-    10: {x:cell*2, y:cell,   w:cell,   h:cell},     // inner: top-right
-    11: {x:cell*2, y:cell*2, w:cell,   h:cell},     // inner: bottom-right
-    12: {x:cell,   y:cell*2, w:cell,   h:cell},     // inner: bottom-left
+    1:  {x:cell,   y:0,      w:cell*2, h:cell},
+    2:  {x:cell*3, y:0,      w:cell,   h:cell},
+    3:  {x:cell*3, y:cell,   w:cell,   h:cell*2},
+    4:  {x:cell*3, y:cell*3, w:cell,   h:cell},
+    5:  {x:cell,   y:cell*3, w:cell*2, h:cell},
+    6:  {x:0,      y:cell*3, w:cell,   h:cell},
+    7:  {x:0,      y:cell,   w:cell,   h:cell*2},
+    8:  {x:0,      y:0,      w:cell,   h:cell},
+    9:  {x:cell,   y:cell,   w:cell,   h:cell},
+    10: {x:cell*2, y:cell,   w:cell,   h:cell},
+    11: {x:cell*2, y:cell*2, w:cell,   h:cell},
+    12: {x:cell,   y:cell*2, w:cell,   h:cell},
   };
 
   let svgCells = '';
@@ -770,18 +1258,14 @@ function renderChart(d) {
     const fill = isLagna ? 'rgba(246,211,101,.08)' : 'rgba(14,20,32,.8)';
     const stroke = isLagna ? 'rgba(246,211,101,.5)' : '#1e2d47';
     const planetsHere = houseMap[h] || [];
-    
-    // Sign abbreviation
     const signAbb = ['','मे','वृ','मि','क','सिं','क','तु','वृ','ध','म','कु','मी'][signNum];
     const pText = planetsHere.map(p => {
       const abbr = {Sun:'सू',Moon:'चं',Mars:'मं',Mercury:'बु',Jupiter:'गु',Venus:'शु',Saturn:'श',Rahu:'रा',Ketu:'के'}[p.name]||p.name.slice(0,2);
       const col = PLANET_COLORS[p.name]||'#fff';
       return `<tspan fill="${col}">${abbr}${p.is_retrograde?'(व)':''} </tspan>`;
     }).join('');
-
     const cx = r.x + r.w/2;
     const cy = r.y + r.h/2;
-
     svgCells += `
       <rect x="${r.x+1}" y="${r.y+1}" width="${r.w-2}" height="${r.h-2}" rx="3" fill="${fill}" stroke="${stroke}" stroke-width="1"/>
       <text x="${cx}" y="${r.y+13}" text-anchor="middle" font-size="9" fill="#6b7fa0" font-weight="600">${signAbb} ${h}</text>
@@ -851,7 +1335,7 @@ function renderDasha(d) {
 
   dasha.forEach(maha => {
     const col = DASHA_COLORS[maha.lord] || '#9fb0d0';
-    const ne = PLANET_NE[maha.lord] || maha.lord;
+    const pne = PLANET_NE[maha.lord] || maha.lord;
     const isActive = maha.is_active;
     const startBs = maha.start_bs || maha.start?.slice(0,10) || '';
     const endBs = maha.end_bs || maha.end?.slice(0,10) || '';
@@ -859,7 +1343,7 @@ function renderDasha(d) {
     html += `<div class="dasha-row ${isActive ? 'dasha-active' : ''}">
       <div class="dasha-dot" style="background:${col};color:${col}"></div>
       <div class="dasha-info">
-        <b>${ne} दशा (${maha.total_years} वर्ष) ${isActive ? '← अहिले' : ''}</b>
+        <b>${pne} दशा (${maha.total_years} वर्ष) ${isActive ? '← अहिले' : ''}</b>
         <div class="dates">${startBs} — ${endBs}</div>`;
 
     if (isActive && maha.children) {
@@ -885,9 +1369,7 @@ function renderDasha(d) {
 
 function renderAshtakavarga(d) {
   const avk = d.ashtakavarga || {};
-  // bhinnashtakavarga: per-planet scores {PlanetName: {total, scores:[12]}}
   const bav = avk.bhinnashtakavarga || avk.planetary_avk || {};
-  // sarvashtakavarga: total by house — API uses avk.sav (12-element array) + avk.total_bindus
   const savArr = avk.sav || [];
   const totalBindus = avk.total_bindus || null;
 
@@ -913,7 +1395,7 @@ function renderAshtakavarga(d) {
     html += `<div style="overflow-x:auto"><table class="ktable"><thead><tr>`;
     for (let h=1;h<=12;h++) html += `<th>भ ${h}</th>`;
     html += '</tr></thead><tbody><tr>';
-    savArr.forEach((sc, i) => {
+    savArr.forEach((sc) => {
       const good = typeof sc === 'number' && sc >= 25;
       html += `<td style="text-align:center;color:${good?'#34d399':'#fb7185'};font-weight:600">${sc}</td>`;
     });
@@ -925,7 +1407,6 @@ function renderAshtakavarga(d) {
 
 function renderShadbala(d) {
   const sb = d.shadbala || {};
-  // sb.planets is an object {PlanetName: {...}}, convert to array
   const planetsObj = sb.planets || {};
   const breakdown = Array.isArray(sb.breakdown) ? sb.breakdown :
     Object.keys(planetsObj).map(name => ({ planet: name, name, ...planetsObj[name] }));
@@ -942,7 +1423,7 @@ function renderShadbala(d) {
   </tr></thead><tbody>`;
 
   breakdown.forEach(p => {
-    const ne = PLANET_NE[p.planet||p.name] || p.planet || p.name;
+    const pne = PLANET_NE[p.planet||p.name] || p.planet || p.name;
     const col = PLANET_COLORS[p.planet||p.name] || '#9fb0d0';
     const total = p.total_rupas || p.total_rupa || p.total || '—';
     const req = p.required_rupas || p.required_rupa || p.required || '—';
@@ -952,7 +1433,7 @@ function renderShadbala(d) {
     const kala = p.kala_bala || p.kala_bala_rupa || p.kala || '—';
 
     html += `<tr>
-      <td><span class="planet-dot" style="background:${col}"></span>${esc(ne)}</td>
+      <td><span class="planet-dot" style="background:${col}"></span>${esc(pne)}</td>
       <td style="font-weight:700;color:${col}">${typeof total==='number'?total.toFixed(2):total}</td>
       <td>${typeof req==='number'?req.toFixed(2):req}</td>
       <td><span class="badge ${strong?'badge-good':'badge-bad'}">${strong?'बलवान':'दुर्बल'}</span></td>

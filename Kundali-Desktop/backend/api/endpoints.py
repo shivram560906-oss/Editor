@@ -566,31 +566,14 @@ def get_planet_relationship(planet_name: str, lagna_sign: int) -> str:
         return "sama"
 
 def get_planet_exaltation_debilitation(planet_name: str, sign_number: int) -> str:
-    exaltation_signs = {
-        "Sun": 1,      # Aries
-        "Moon": 2,     # Taurus
-        "Mars": 10,    # Capricorn
-        "Mercury": 6,  # Virgo
-        "Jupiter": 4,  # Cancer
-        "Venus": 12,   # Pisces
-        "Saturn": 7,   # Libra
-        "Rahu": 2,     # Taurus
-        "Ketu": 8      # Scorpio
-    }
-    debilitation_signs = {
-        "Sun": 7,      # Libra
-        "Moon": 8,     # Scorpio
-        "Mars": 4,     # Cancer
-        "Mercury": 12, # Pisces
-        "Jupiter": 10, # Capricorn
-        "Venus": 6,    # Virgo
-        "Saturn": 1,   # Aries
-        "Rahu": 8,     # Scorpio
-        "Ketu": 2      # Taurus
-    }
-    if exaltation_signs.get(planet_name) == sign_number:
+    # FIX PL-2 (CRITICAL): Use central constants.py as single source of truth.
+    # Previously this function had its own local dict (Rahu=Taurus/2, Ketu=Scorpio/8)
+    # which contradicted constants.py (Rahu=Gemini/3, Ketu=Sagittarius/9).
+    # Both are now aligned: Rahu=Taurus(2), Ketu=Scorpio(8) per BPHS Ch.3.
+    from .calculator.constants import EXALTATION_SIGNS, DEBILITATION_SIGNS
+    if EXALTATION_SIGNS.get(planet_name) == sign_number:
         return "exalted"
-    elif debilitation_signs.get(planet_name) == sign_number:
+    elif DEBILITATION_SIGNS.get(planet_name) == sign_number:
         return "debilitated"
     return ""
 

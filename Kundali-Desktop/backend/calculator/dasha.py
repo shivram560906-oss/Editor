@@ -62,34 +62,49 @@ def calculate_sub_dashas(
     current_date: datetime.date
 ) -> List[Dict[str, Any]]:
     sub_periods = []
-    current_start = parent_start
-    
+    parent_duration_days = (parent_end - parent_start).days
+
+    # FIX DA-1 & DA-2 (CRITICAL): Use cumulative rounding (same as
+    # _calculate_scaled_sub_dashas) so that:
+    # 1. No sub-period gets 0 days even when the parent is very short.
+    # 2. The 9th lord does not absorb rounding leftovers from the previous 8.
+    # Guard: if parent is too short to give each of 9 lords at least 1 day,
+    # skip sub-division entirely to avoid degenerate zero-length nodes.
+    if parent_duration_days < len(DASHA_ORDER):
+        return []
+
+    accumulated = 0.0
+    cursor_days = 0
     for i in range(9):
         lord_idx = (parent_lord_idx + i) % 9
         lord_info = DASHA_ORDER[lord_idx]
-        
-        parent_duration_days = (parent_end - parent_start).days
-        sub_days = int(parent_duration_days * (lord_info["years"] / 120.0))
-        
+
+        accumulated += parent_duration_days * (lord_info["years"] / 120.0)
+        next_cursor_days = round(accumulated)
+        sub_days = next_cursor_days - cursor_days
+        sub_days = max(1, sub_days)  # guarantee at least 1 day
+
+        current_start = parent_start + datetime.timedelta(days=cursor_days)
         if i == 8:
-            sub_end = parent_end
+            sub_end = parent_end   # snap last period to exact parent end
         else:
-            sub_end = current_start + datetime.timedelta(days=sub_days)
+            sub_end = parent_start + datetime.timedelta(days=next_cursor_days)
             if sub_end > parent_end:
                 sub_end = parent_end
-                
+
+        cursor_days = next_cursor_days
+
         if sub_end <= birth_date:
-            current_start = sub_end
             continue
-            
+
         display_start = current_start
         is_partial = False
         if current_start < birth_date:
             display_start = birth_date
             is_partial = True
-            
+
         is_active = (display_start <= current_date < sub_end)
-        
+
         start_bs = ad_to_bs_str(display_start)
         end_bs = ad_to_bs_str(sub_end)
         node = {
@@ -105,7 +120,7 @@ def calculate_sub_dashas(
             "is_active": is_active,
             "level": level
         }
-        
+
         if level < 3 or (level < 5 and is_active):
             node["children"] = calculate_sub_dashas(
                 lord_idx,
@@ -116,10 +131,9 @@ def calculate_sub_dashas(
                 birth_date,
                 current_date
             )
-            
+
         sub_periods.append(node)
-        current_start = sub_end
-        
+
     return sub_periods
 
 

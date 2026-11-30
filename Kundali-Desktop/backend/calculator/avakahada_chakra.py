@@ -168,6 +168,24 @@ NAKSHATRA_ALIASES = {
     "पूर्वाषाढ": "पूर्वाषाढा",
     "उत्तराषाढा": "उत्तरषाढा",
     "उत्तराषाढ": "उत्तरषाढा",
+    # FIX AVK-1 (CRITICAL): Add missing aliases for the 4 nakshatras whose
+    # Devanagari names did not match the embedded table, causing a 1-nakshatra
+    # shift for Purva Phalguni, Uttara Phalguni, Purva Bhadrapada, Uttara Bhadrapada.
+    "पूर्वफाल्गुनी": "पूर्व फाल्गुनी",   # space-separated form used in table
+    "उत्तरफाल्गुनी": "उत्तर फाल्गुनी",
+    "पूर्वभाद्रपदा": "पूर्व भाद्रपद",
+    "उत्तरभाद्रपदा": "उत्तर भाद्रपद",
+    "puurva phalguni": "पूर्व फाल्गुनी",
+    "purva phalguni": "पूर्व फाल्गुनी",
+    "uttara phalguni": "उत्तर फाल्गुनी",
+    "purva bhadrapada": "पूर्व भाद्रपद",
+    "uttara bhadrapada": "उत्तर भाद्रपद",
+    "purva bhadra": "पूर्व भाद्रपद",
+    "uttara bhadra": "उत्तर भाद्रपद",
+    "p.phalguni": "पूर्व फाल्गुनी",
+    "u.phalguni": "उत्तर फाल्गुनी",
+    "p.bhadra": "पूर्व भाद्रपद",
+    "u.bhadra": "उत्तर भाद्रपद",
 }
 
 

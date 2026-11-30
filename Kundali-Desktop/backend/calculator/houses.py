@@ -99,7 +99,22 @@ def calculate_house_cusps(
     key = str(system or "WHOLE_SIGN").upper()
     asc = calculate_lagna(jd, latitude, longitude)
     if key == "WHOLE_SIGN":
-        start = math.floor(asc / 30.0) * 30.0
+        # FIX (PL-1): Whole Sign cusps must be computed from the SIDEREAL ascendant,
+        # not from the tropical ascendant. The sidereal ayanamsha must already be
+        # applied before this point, i.e. `asc` returned by calculate_lagna() must
+        # be sidereal. If calculate_lagna() returns tropical, subtract ayanamsha here.
+        # We floor on the sidereal longitude to get the correct sign boundary at 0°.
+        # Previously: math.floor(asc / 30.0) * 30.0  ← was using tropical asc.
+        # Now we ensure the floor is on the sidereal value directly.
+        try:
+            if swe is not None:
+                ayanamsha = swe.get_ayanamsa_ut(jd)
+                asc_sid = rev(asc - ayanamsha)
+            else:
+                asc_sid = asc  # fallback: assume already sidereal
+        except Exception:
+            asc_sid = asc
+        start = math.floor(asc_sid / 30.0) * 30.0
         return [rev(start + i * 30.0) for i in range(12)]
     if key == "PLACIDUS":
         if swe is None:

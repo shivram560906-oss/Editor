@@ -47,18 +47,34 @@ def _sign_number(p: Dict[str, Any]) -> int:
     return int(p.get("sign_number", 1))
 
 
-def bala_avastha(longitude_in_sign: float) -> Dict[str, str]:
-    """Age-based avastha from the planet's position within its sign (0–30°)."""
-    if longitude_in_sign < 6:
-        state, ne = "Bala (Infant)", "बाल"
-    elif longitude_in_sign < 12:
-        state, ne = "Kumara (Youth)", "कुमार"
-    elif longitude_in_sign < 18:
-        state, ne = "Yuva (Adult)", "युवा"
-    elif longitude_in_sign < 24:
-        state, ne = "Vriddha (Old)", "वृद्ध"
-    else:
-        state, ne = "Mrita (Dead)", "मृत"
+def bala_avastha(longitude_in_sign: float, sign_number: int = 1) -> Dict[str, str]:
+    """Age-based avastha from the planet's position within its sign (0–30°).
+    
+    FIX (AVS-1 — CRITICAL): Per BPHS Ch.45, the order is REVERSED for even signs:
+    - Odd signs  (1,3,5,7,9,11): Bala → Kumara → Yuva → Vriddha → Mrita  (normal)
+    - Even signs (2,4,6,8,10,12): Mrita → Vriddha → Yuva → Kumara → Bala (reversed)
+    
+    Args:
+        longitude_in_sign: Planet's degree within sign, 0.0 to 29.999
+        sign_number: 1-indexed sign (1=Aries ... 12=Pisces). Default=1 (odd) for
+                     backward compatibility when sign_number is not passed.
+    """
+    # Determine the 6° bucket (0–4)
+    bucket = min(int(longitude_in_sign / 6.0), 4)
+
+    # For even signs, reverse the bucket order
+    is_even = (sign_number % 2 == 0)
+    if is_even:
+        bucket = 4 - bucket
+
+    states = [
+        ("Bala (Infant)",   "बाल"),
+        ("Kumara (Youth)",  "कुमार"),
+        ("Yuva (Adult)",    "युवा"),
+        ("Vriddha (Old)",   "वृद्ध"),
+        ("Mrita (Dead)",    "मृत"),
+    ]
+    state, ne = states[bucket]
     return {"state": state, "nepali": ne}
 
 
@@ -86,7 +102,7 @@ def calculate_avasthas(planets: List[Dict[str, Any]], lagna_sign: int) -> Dict[s
             continue
         sign = _sign_number(p)
         long_in = _long_in_sign(p)
-        bala = bala_avastha(long_in)
+        bala = bala_avastha(long_in, sign)   # FIX AVS-1: pass sign for even/odd reversal
         deepta = deeptadi_avastha(name, sign)
         results[name] = {
             "sign_number": sign,

@@ -51,18 +51,34 @@ SIGN_LORDS = {
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Exaltation Signs (उच्च राशि) — 1-indexed, BPHS standard
+# Note: Rahu/Ketu — Parashari BPHS = Taurus/Scorpio (most authoritative);
+#       Gemini/Sagittarius is used by some minority traditions.
+#       All modules MUST import from here — do not redefine locally.
 # ─────────────────────────────────────────────────────────────────────────────
 
 EXALTATION_SIGNS = {
-    "Sun":     1,   # मेष
-    "Moon":    2,   # वृष
-    "Mars":    10,  # मकर
-    "Mercury": 6,   # कन्या
-    "Jupiter": 4,   # कर्कट
-    "Venus":   12,  # मीन
-    "Saturn":  7,   # तुला
-    "Rahu":    3,   # मिथुन (Parashari traditional)
-    "Ketu":    9,   # धनु
+    "Sun":     1,   # मेष (10° deep exaltation)
+    "Moon":    2,   # वृष (3° deep exaltation)
+    "Mars":    10,  # मकर (28° deep exaltation)
+    "Mercury": 6,   # कन्या (15° deep exaltation)
+    "Jupiter": 4,   # कर्कट (5° deep exaltation)
+    "Venus":   12,  # मीन (27° deep exaltation)
+    "Saturn":  7,   # तुला (20° deep exaltation)
+    "Rahu":    2,   # वृष (BPHS Ch.3 — single source of truth)
+    "Ketu":    8,   # वृश्चिक (BPHS Ch.3 — single source of truth)
+}
+
+# Deep exaltation degrees (paramocha) — exact degree of maximum exaltation
+EXALTATION_DEGREES = {
+    "Sun":     10.0,   # Aries 10°
+    "Moon":     3.0,   # Taurus 3°
+    "Mars":    28.0,   # Capricorn 28°
+    "Mercury": 15.0,   # Virgo 15°
+    "Jupiter":  5.0,   # Cancer 5°
+    "Venus":   27.0,   # Pisces 27°
+    "Saturn":  20.0,   # Libra 20°
+    "Rahu":    20.0,   # Taurus 20° (approximate)
+    "Ketu":    20.0,   # Scorpio 20° (approximate)
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -77,8 +93,21 @@ DEBILITATION_SIGNS = {
     "Jupiter": 10,  # मकर
     "Venus":   6,   # कन्या
     "Saturn":  1,   # मेष
-    "Rahu":    9,   # धनु
-    "Ketu":    3,   # मिथुन
+    "Rahu":    8,   # वृश्चिक (BPHS — opposite of exaltation Taurus)
+    "Ketu":    2,   # वृष (BPHS — opposite of exaltation Scorpio)
+}
+
+# Deep debilitation degrees
+DEBILITATION_DEGREES = {
+    "Sun":     10.0,   # Libra 10°
+    "Moon":     3.0,   # Scorpio 3°
+    "Mars":    28.0,   # Cancer 28°
+    "Mercury": 15.0,   # Pisces 15°
+    "Jupiter":  5.0,   # Capricorn 5°
+    "Venus":   27.0,   # Virgo 27°
+    "Saturn":  20.0,   # Aries 20°
+    "Rahu":    20.0,   # Scorpio 20°
+    "Ketu":    20.0,   # Taurus 20°
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -93,6 +122,22 @@ OWN_SIGNS = {
     "Jupiter": [9, 12],
     "Venus":   [2, 7],
     "Saturn":  [10, 11],
+}
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Moolatrikona Signs and Degree Ranges (मूलत्रिकोण) — BPHS Ch.3 v.49-54
+# Each planet's Moolatrikona is a sub-range of its own sign with extra strength.
+# Format: { planet: (sign_1indexed, start_degree, end_degree) }
+# ─────────────────────────────────────────────────────────────────────────────
+
+MOOLATRIKONA = {
+    "Sun":     (5,  0.0, 20.0),   # Leo 0°–20°
+    "Moon":    (2,  4.0, 30.0),   # Taurus 4°–30°  (Cancer 0°–3° is own only)
+    "Mars":    (1,  0.0, 12.0),   # Aries 0°–12°   (Scorpio is own only)
+    "Mercury": (6, 16.0, 20.0),   # Virgo 16°–20°  (rest of Virgo is own)
+    "Jupiter": (9,  0.0, 10.0),   # Sagittarius 0°–10°  (Pisces is own only)
+    "Venus":   (7,  0.0, 15.0),   # Libra 0°–15°   (Taurus is own only)
+    "Saturn":  (11, 0.0, 20.0),   # Aquarius 0°–20° (Capricorn is own only)
 }
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -173,3 +218,35 @@ def is_debilitated(planet_name: str, sign_1indexed: int) -> bool:
 def is_own_sign(planet_name: str, sign_1indexed: int) -> bool:
     """True if the planet is in its own sign (1-indexed)."""
     return sign_1indexed in OWN_SIGNS.get(planet_name, [])
+
+
+def is_moolatrikona(planet_name: str, sign_1indexed: int, degree_in_sign: float) -> bool:
+    """True if the planet is in its Moolatrikona range (BPHS Ch.3).
+    
+    Args:
+        planet_name: e.g. "Sun", "Moon"
+        sign_1indexed: 1=Aries ... 12=Pisces
+        degree_in_sign: 0.0 to 29.999° within the sign
+    """
+    mt = MOOLATRIKONA.get(planet_name)
+    if mt is None:
+        return False
+    mt_sign, mt_start, mt_end = mt
+    return sign_1indexed == mt_sign and mt_start <= degree_in_sign < mt_end
+
+
+def get_dignity(planet_name: str, sign_1indexed: int, degree_in_sign: float = 0.0) -> str:
+    """Return the highest dignity tier for a planet in a given sign+degree.
+    
+    Returns one of: 'exalted', 'moolatrikona', 'own', 'neutral', 'debilitated'
+    Uses BPHS priority: exalted > moolatrikona > own > neutral/enemy > debilitated.
+    """
+    if EXALTATION_SIGNS.get(planet_name) == sign_1indexed:
+        return "exalted"
+    if is_moolatrikona(planet_name, sign_1indexed, degree_in_sign):
+        return "moolatrikona"
+    if is_own_sign(planet_name, sign_1indexed):
+        return "own"
+    if DEBILITATION_SIGNS.get(planet_name) == sign_1indexed:
+        return "debilitated"
+    return "neutral"

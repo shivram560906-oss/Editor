@@ -430,11 +430,11 @@ body {
           <!-- Birth Date AD/BS -->
           <div class="kun-f"><span>जन्म मिति *</span>
             <div class="kun-seg" style="margin-bottom:6px">
-              <button type="button" id="kf_mode_ad" class="on">ईस्वी (AD)</button>
-              <button type="button" id="kf_mode_bs">विक्रम सम्वत् (BS)</button>
+              <button type="button" id="kf_mode_bs" class="on">विक्रम सम्वत् (BS)</button>
+              <button type="button" id="kf_mode_ad">ईस्वी (AD)</button>
             </div>
-            <input id="kf_ad" type="date">
-            <div id="kf_bs" hidden class="kun-grid3">
+            <input id="kf_ad" type="date" hidden>
+            <div id="kf_bs" class="kun-grid3">
               <select id="kf_by" aria-label="BS वर्ष"></select>
               <select id="kf_bm" aria-label="BS महिना"></select>
               <select id="kf_bd" aria-label="BS दिन"></select>
@@ -716,7 +716,7 @@ function kunCachePlaces(data) {
 }
 
 let kunPlaces = null, kunPlacesReq = null, kunPlacesLoaded = false, kunCityChoices = [], kunPlaceSel = null;
-let kunCalMode = 'ad', kunGender = 'male', kunData = null;
+let kunCalMode = 'bs', kunGender = 'male', kunData = null;
 
 async function kunLoadPlaces() {
   if (kunPlaces) return kunPlaces;
@@ -1047,7 +1047,9 @@ $('btn-calc').onclick = async () => {
 
 // ── Init on page load ──
 (async () => {
-  // Set today's date
+  // Default to BS mode
+  kunSetMode('bs');
+  // Set today's AD date (used if user switches to AD)
   $('kf_ad').value = new Date().toISOString().slice(0, 10);
   $('kf_time').value = '10:30';
 

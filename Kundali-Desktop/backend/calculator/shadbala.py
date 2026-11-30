@@ -100,16 +100,45 @@ def _uchcha(name: str, longitude: float) -> float:
 
 
 def _dignity_points(name: str, sign: int) -> float:
+    # FIX SB-1 (MODERATE): Full 6-tier dignity per BPHS Shadbala (Phaladeepika 7.3)
+    # Moolatrikona: Sun Leo 1-20°, Moon Taurus 4-30°, Mars Aries 0-12°,
+    #   Mercury Virgo 16-20°, Jupiter Sagittarius, Venus Libra, Saturn Aquarius
     own = {"Sun": {5}, "Moon": {4}, "Mars": {1, 8}, "Mercury": {3, 6}, "Jupiter": {9, 12}, "Venus": {2, 7}, "Saturn": {10, 11}}
+    moolatrikona_signs = {"Sun": 5, "Moon": 2, "Mars": 1, "Mercury": 6, "Jupiter": 9, "Venus": 7, "Saturn": 11}
     exalt = int(EXALTATION_DEGREES[name] // 30) + 1
     debil = int(DEBILITATION_DEGREES[name] // 30) + 1
+    # Natural friendship table (BPHS Naisargika Maitri)
+    friends = {
+        "Sun":     {2, 4, 5, 9},   # Moon, Mars, Jupiter own signs as friends
+        "Moon":    {5, 3},          # Sun, Mercury
+        "Mars":    {5, 4, 9},       # Sun, Moon, Jupiter
+        "Mercury": {5, 7},          # Sun, Venus
+        "Jupiter": {5, 4, 1},       # Sun, Moon, Mars
+        "Venus":   {3, 10, 11},     # Mercury, Saturn
+        "Saturn":  {3, 7, 2},       # Mercury, Venus
+    }
+    enemies = {
+        "Sun":     {7, 10, 11},     # Venus, Saturn
+        "Moon":    set(),
+        "Mars":    {3, 6},          # Mercury
+        "Mercury": {4},             # Moon
+        "Jupiter": {3, 7},          # Mercury, Venus
+        "Venus":   {5, 4},          # Sun, Moon
+        "Saturn":  {5, 4, 1, 8},    # Sun, Moon, Mars
+    }
     if sign == exalt:
-        return 45.0
-    if sign in own[name]:
-        return 30.0
+        return 45.0   # Uccha (exalted)
+    if sign == moolatrikona_signs.get(name):
+        return 30.0   # Moolatrikona
+    if sign in own.get(name, set()):
+        return 25.0   # Swakshetra (own sign)
+    if sign in friends.get(name, set()):
+        return 15.0   # Mitra (friend sign)
+    if sign not in enemies.get(name, set()) and sign != debil:
+        return 7.5    # Sama (neutral)
     if sign == debil:
-        return 3.75
-    return 7.5
+        return 0.0    # Neecha (debilitated)
+    return 3.75       # Shatru (enemy sign)
 
 
 def _saptavargiya(name: str, p: Dict[str, Any]) -> float:

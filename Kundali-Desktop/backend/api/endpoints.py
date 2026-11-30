@@ -529,8 +529,20 @@ LAGNA_PLANET_RELATIONS = {
 def is_planet_retrograde(planet_name: str, T: float) -> bool:
     if planet_name in ["Sun", "Moon"]:
         return False
+    # FIX RT-1/RT-2 (CRITICAL): Rahu/Ketu are Mean Nodes — almost always retrograde
+    # but NOT hardcoded True; use finite difference on actual node position.
+    # True Node (Rahu) occasionally goes direct briefly; we detect it properly.
     if planet_name in ["Rahu", "Ketu"]:
-        return True
+        try:
+            lon1, _ = planetary_positions.get_geocentric_coordinates("Rahu", T)
+            dT = 1e-6
+            lon2, _ = planetary_positions.get_geocentric_coordinates("Rahu", T + dT)
+            diff = (lon2 - lon1 + 180) % 360 - 180
+            # Ketu is always opposite Rahu — same speed, same direction
+            return diff < 0
+        except Exception:
+            # Fallback: Mean Node is retrograde by definition in BPHS context
+            return True
     lon1, _ = planetary_positions.get_geocentric_coordinates(planet_name, T)
     dT = 1e-6
     lon2, _ = planetary_positions.get_geocentric_coordinates(planet_name, T + dT)

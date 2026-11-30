@@ -665,7 +665,9 @@ def detect_amala_yoga(planets, lagna_sign):
                     "निष्कलंक मर्यादा, दयालु स्वभाव, यश, र जीवनभर करियरमा सफलता।",
                     "Maintain high ethical standards in all dealings; serve those in need regularly.",
                     "सबै व्यवहारमा उच्च नैतिक मापदण्ड कायम राख्नुहोस्; नियमित रूपमा जरुरतमन्दको सेवा गर्नुहोस्।")
-            if moon and planet.get("house") == ((moon.get("house", 0) + 9) % 12) + 1:
+            # FIX YG-15 (CRITICAL): 10th house from Moon (1-indexed)
+            # Formula: ((moon_house - 1 + 9) % 12) + 1  → adds 9 steps in 0-indexed
+            if moon and planet.get("house") == ((moon.get("house", 1) - 1 + 9) % 12) + 1:
                 return _yoga("amala_yoga_moon", "Amala Yoga (from Moon)", "अमल योग (चन्द्रबाट)", CAT_MISC, "auspicious",
                     f"{planet['name']} in the 10th house from Moon — lasting fame and goodwill.",
                     f"{_pn(planet['name'],'ne')} चन्द्रबाट दशम भावमा — स्थायी यश र सद्भावना।",
@@ -756,17 +758,89 @@ def detect_kala_sarpa_yoga(planets, lagna_sign):
     return None
 
 def detect_mangala_dosha(planets, lagna_sign):
+    # FIX YG-14 (CRITICAL): Check from Lagna, Moon AND Venus per BPHS Ch.81
+    # Also apply Bhanga (cancellation) rules per classical texts
     mars = _p(planets, "Mars")
-    if mars and mars.get("house") in [1, 2, 4, 7, 8, 12]:
-        house = mars.get("house")
-        return _yoga("mangala_dosha", "Mangala Dosha (Manglik)", "मंगल दोष (मांगलिक)", CAT_DOSHA, "challenging",
-            f"Mars in the {house}th house creates Mangala Dosha — caution required in marriage matters.",
-            f"मंगल {house}औं भावमा — मंगल दोष; विवाह विषयमा सावधानी आवश्यक।",
-            "Marital disharmony, aggressive temperament, delay in marriage, and possible partner health issues.",
-            "वैवाहिक असामंजस्य, आक्रामक स्वभाव, विवाहमा ढिलाइ, र साथीको स्वास्थ्य समस्या।",
-            "Perform Mangal Puja and Kumbh Vivah (symbolic marriage ritual) before actual marriage; chant 'Om Angarakaya Namah'.",
-            "विवाहअघि मंगल पूजा र कुम्भ विवाह गर्नुहोस्; 'ॐ अङ्गारकाय नमः' जप गर्नुहोस्।")
-    return None
+    if not mars:
+        return None
+    mars_house = mars.get("house", 0)
+    DOSHA_HOUSES = {1, 2, 4, 7, 8, 12}
+
+    # 1. Check from Lagna
+    is_lagna_dosha = mars_house in DOSHA_HOUSES
+
+    # 2. Check from Moon (Mars in 1/2/4/7/8/12 counted from Moon's house)
+    moon = _p(planets, "Moon")
+    is_moon_dosha = False
+    if moon:
+        moon_h = moon.get("house", 0)
+        # house of Mars counted from Moon = ((mars_house - moon_h) % 12) + 1
+        mars_from_moon = ((mars_house - moon_h) % 12) + 1
+        is_moon_dosha = mars_from_moon in DOSHA_HOUSES
+
+    # 3. Check from Venus (Mars in 1/2/4/7/8/12 counted from Venus's house)
+    venus = _p(planets, "Venus")
+    is_venus_dosha = False
+    if venus:
+        venus_h = venus.get("house", 0)
+        mars_from_venus = ((mars_house - venus_h) % 12) + 1
+        is_venus_dosha = mars_from_venus in DOSHA_HOUSES
+
+    has_dosha = is_lagna_dosha or is_moon_dosha or is_venus_dosha
+    if not has_dosha:
+        return None
+
+    # 4. Bhanga (Cancellation) rules per BPHS / Phaladeepika
+    mars_sign = mars.get("sign_number", 0)
+    has_bhanga = False
+    bhanga_reason = ""
+
+    # Bhanga A: Mars in own sign (Aries=1 or Scorpio=8) — own-sign Mars loses dosha
+    if mars_sign in (1, 8):
+        has_bhanga = True
+        bhanga_reason = "Mars in own sign (Aries/Scorpio) — Bhanga"
+    # Bhanga B: Mars exalted in Capricorn (sign 10)
+    elif mars_sign == 10:
+        has_bhanga = True
+        bhanga_reason = "Mars exalted in Capricorn — Bhanga"
+    # Bhanga C: Jupiter aspects Mars (Parashari drishti)
+    elif _p(planets, "Jupiter") and does_planet_aspect_planet(_p(planets, "Jupiter"), mars):
+        has_bhanga = True
+        bhanga_reason = "Jupiter aspects Mars — Bhanga"
+    # Bhanga D: Lagna lord and Mars in same house (Lagna lord's power neutralises)
+    else:
+        lagna_lord_name = _lord_of(1, lagna_sign)
+        lagna_lord = _p(planets, lagna_lord_name)
+        if lagna_lord and lagna_lord.get("house") == mars_house:
+            has_bhanga = True
+            bhanga_reason = "Lagna lord conjoins Mars — partial Bhanga"
+
+    if has_bhanga:
+        return _yoga("mangala_dosha_bhanga", "Mangala Dosha (Cancelled)", "मंगल दोष (भंग)", CAT_DOSHA, "neutral",
+            f"Mangala Dosha present but cancelled by: {bhanga_reason}.",
+            f"मंगल दोष विद्यमान तर भंग: {bhanga_reason}। विशेष उपाय आवश्यक छैन।",
+            "Mangala Dosha exists but is cancelled; marriage proceeds without Mars-related obstacles.",
+            "मंगल दोष छ तर भंग भएकाले विवाहमा मंगलसम्बन्धी बाधा हुँदैन।",
+            "Continue with normal marriage proceedings; optional: perform a brief Mangal Shanti puja for peace of mind.",
+            "सामान्य विवाह प्रक्रिया जारी राख्नुहोस्; ऐच्छिक: मनको शान्तिका लागि संक्षिप्त मंगल शान्ति पूजा गर्नुहोस्।")
+
+    # Build description of which reference points have dosha
+    ref_points = []
+    if is_lagna_dosha:
+        ref_points.append(f"Lagna (Mars in H{mars_house})")
+    if is_moon_dosha:
+        ref_points.append(f"Moon (Mars in H{mars_from_moon} from Moon)")
+    if is_venus_dosha:
+        ref_points.append(f"Venus (Mars in H{mars_from_venus} from Venus)")
+    ref_str = "; ".join(ref_points)
+
+    return _yoga("mangala_dosha", "Mangala Dosha (Manglik)", "मंगल दोष (मांगलिक)", CAT_DOSHA, "challenging",
+        f"Mangala Dosha confirmed from: {ref_str} — caution required in marriage matters.",
+        f"मंगल दोष पुष्टि: {ref_str} — विवाह विषयमा सावधानी आवश्यक।",
+        "Marital disharmony, aggressive temperament, delay in marriage, and possible partner health issues.",
+        "वैवाहिक असामंजस्य, आक्रामक स्वभाव, विवाहमा ढिलाइ, र साथीको स्वास्थ्य समस्या।",
+        "Perform Mangal Puja and Kumbh Vivah (symbolic marriage ritual) before actual marriage; chant 'Om Angarakaya Namah'.",
+        "विवाहअघि मंगल पूजा र कुम्भ विवाह गर्नुहोस्; 'ॐ अङ्गारकाय नमः' जप गर्नुहोस्।")
 
 def detect_grahan_yoga(planets, lagna_sign):
     sun  = _p(planets, "Sun")

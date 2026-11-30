@@ -415,8 +415,9 @@ def calculate_pindayu(chart_data: dict) -> dict:
     krurodaya_ded = 0.0
     lagna_deg_in_sign = lagna_lon % 30.0
     lagna_fraction = lagna_deg_in_sign / 30.0
+    # FIX AYU-2 (CRITICAL): use sidereal_longitude key (not "longitude" which doesn't exist)
     lagna_malefics = [p for p in ("Sun", "Mars", "Saturn", "Rahu", "Ketu")
-                      if p in planets and _house_from(float(planets[p].get("longitude") or 0.0), lagna_lon) == 1]
+                      if p in planets and _house_from(float(planets[p].get("sidereal_longitude") or planets[p].get("longitude") or 0.0), lagna_lon) == 1]
     if lagna_malefics:
         # Deduct proportion of total planetary years
         krurodaya_ded = total_planet_years * (lagna_fraction * 0.25)
@@ -519,9 +520,11 @@ def calculate_amshayu(chart_data: dict) -> dict:
         s_idx = _sign_idx(lon)
         h = _house_from(lon, lagna_lon)
 
-        # Navamshas traversed in sign = (lon % 30) / (30/9) -> 0 to 9
-        # Navamsha index 0 to 8 gives base years
-        nav_arc = (lon % 30.0) / (30.0 / 9.0)
+        # FIX AYU-1 (CRITICAL): Use FULL zodiac longitude for navamsha count (BPHS Amshayu)
+        # Total navamshas in zodiac = 108 (each = 360/108 = 3°20')
+        # nav_arc = navamsha index traversed from 0° Aries = lon / (360/108)
+        # This gives 0 to 108 (fractional) based on absolute zodiac position
+        nav_arc = lon / (360.0 / 108.0)  # full-zodiac navamsha index
         base_nav_years = nav_arc
 
         # If exalted, multiplied by 3; if in own navamsha, doubled
@@ -542,8 +545,8 @@ def calculate_amshayu(chart_data: dict) -> dict:
             "nav_years": round(final_yrs, 2)
         })
 
-    # Lagna Navamshas
-    lagna_nav_yrs = round((lagna_lon % 30.0) / (30.0 / 9.0), 2)
+    # FIX AYU-1: Lagna navamsha also from full zodiac longitude
+    lagna_nav_yrs = round(lagna_lon / (360.0 / 108.0), 2)
     total_amshayu = min(120.0, total_years + lagna_nav_yrs)
 
     return {

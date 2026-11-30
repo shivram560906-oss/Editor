@@ -236,7 +236,12 @@ def calculate_vimshottari_dasha(
     current_start_date = conceptional_start
     current_planet_idx = start_planet_idx
     
-    for cycle in range(9):
+    # FIX DA-1 (MODERATE): Cover 2 full Vimshottari cycles (240 years) so current
+    # date + 30 years is always within range, regardless of birth year.
+    # One full cycle = 120 years (9 dashas). 2 cycles = 18 iterations max.
+    # We stop early once we have enough future dashas (current_date + 30 yrs).
+    cutoff_date = current_date + datetime.timedelta(days=365 * 30)
+    for cycle in range(18):
         lord = DASHA_ORDER[current_planet_idx]
         dasha_days = int(lord["years"] * 365.25)
         end_date = current_start_date + datetime.timedelta(days=dasha_days)
@@ -294,6 +299,9 @@ def calculate_vimshottari_dasha(
         timeline.append(node)
         current_start_date = end_date
         current_planet_idx = (current_planet_idx + 1) % 9
+        # Early stop: once we've covered current_date + 30 years, no need for more cycles
+        if current_start_date > cutoff_date:
+            break
         
     return timeline
 

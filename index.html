@@ -2531,7 +2531,7 @@
     .home-header {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 14px;
       margin-bottom: 26px;
     }
 
@@ -2540,7 +2540,6 @@
     }
 
     .home-status {
-      margin-left: auto;
       display: inline-flex;
       align-items: center;
       gap: 5px;
@@ -3042,9 +3041,6 @@
       .kun-f { font-size: 14px; }
       .kun-f input, .kun-f select { font-size: 15px; }
 
-      #hcheena .btn-label {
-        display: none;
-      }
 
       #br .ic {
         width: 19px;
@@ -5008,14 +5004,6 @@
             <button class="kun-item" id="kun-open">Open</button>
           </div>
         </span>
-        <button id="hcheena" class="btn btn-ghost" title="चिना — कुण्डली एप खोल्नुहोस्" aria-label="चिना कुण्डली">
-          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="9"/>
-            <line x1="12" y1="3" x2="12" y2="21"/>
-            <line x1="3" y1="12" x2="21" y2="12"/>
-            <path d="M12 3 Q18 7 18 12 Q18 17 12 21 Q6 17 6 12 Q6 7 12 3Z" stroke-width="1.5" opacity="0.6"/>
-          </svg><span class="btn-label">चिना</span>
-        </button>
         <button id="hchat" class="btn btn-ghost" title="AI Writer" aria-label="AI Writer">
           <svg class="ic">
             <use href="#i-sparkles"></use>
@@ -9650,6 +9638,7 @@ ${dateLine}
       $('home').innerHTML = `<div class="home-shell">
     <header class="home-header">
       <div class="brand"><span class="brand-logo"><svg class="ic"><use href="#i-logo"></use></svg></span><div class="brand-text"><h1>शिवराम <span>Studio</span></h1><p>Nepali text → vertical video</p></div></div>
+      <button id="hcheena-home" onclick="window.open('/kundali','_blank')" style="background:linear-gradient(135deg,#f6d365,#e8a219);color:#0a0d16;border:none;border-radius:10px;padding:8px 20px;font-size:15px;font-weight:700;cursor:pointer;letter-spacing:0.5px;box-shadow:0 2px 12px rgba(246,211,101,0.35);font-family:inherit;transition:opacity .15s" onmouseover="this.style.opacity='.85'" onmouseout="this.style.opacity='1'">चिना</button>
       <span class="home-status"><svg class="ic"><use href="#i-check"></use></svg> Local auto-save</span>
     </header>
     <section class="home-hero">
@@ -9771,8 +9760,7 @@ ${dateLine}
     $('hnew').onclick = async () => { await saveNow(true); newProject() };
     let kunOpen = false;
     $('hkun').onclick = e => { e.stopPropagation(); kunOpen = !kunOpen; $('kun-menu').hidden = !kunOpen; };
-    // चिना button: opens Kundali Builder with "New" form directly
-    $('hcheena').onclick = () => { window.open('/kundali', '_blank'); };
+    // चिना button is in home header with inline onclick — no additional JS needed here
     document.addEventListener('click', e => {
       if (!kunOpen) return;
       if (!e.target.closest('#kun-menu') && !e.target.closest('#hkun')) {
